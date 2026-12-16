@@ -63,7 +63,7 @@ modded class DigitalCodeLock
 		if (!saved)
 		{
 			m_DreamAccessReady = false;
-			Print("[MeFriendos Code Lock] Access data could not be saved. " + error);
+			DreamCodeLockLog.Error("Access data could not be saved. " + error);
 		}
 		return saved;
 	}
@@ -78,7 +78,7 @@ modded class DigitalCodeLock
 		if (!JsonFileLoader<DreamCodeLockAccess>.LoadFile(path, loaded, error) || !loaded || loaded.Version != 1 || !loaded.Guests)
 		{
 			m_DreamAccessReady = false;
-			Print("[MeFriendos Code Lock] Invalid access data; remembered access disabled. " + error);
+			DreamCodeLockLog.Error("Invalid access data; remembered access disabled. " + error);
 			return;
 		}
 		if (loaded.CodeTag == GetLockPIN().Length() * 1000000 + GetLockPIN().ToInt())

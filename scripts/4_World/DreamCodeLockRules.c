@@ -55,14 +55,14 @@ class DreamCodeLockRules
 			if (!JsonFileLoader<DreamCodeLockConfig>.LoadFile(path, Config, error) || !Config || Config.Version != 1)
 			{
 				Ready = false;
-				Print("[MeFriendos Code Lock] Cannot read config; managed lock actions disabled. " + error);
+				DreamCodeLockLog.Error("Cannot read settings; managed lock actions disabled. " + error);
 				return;
 			}
 		}
 		else if (!JsonFileLoader<DreamCodeLockConfig>.SaveFile(path, Config, error))
 		{
 			Ready = false;
-			Print("[MeFriendos Code Lock] Cannot create config. " + error);
+			DreamCodeLockLog.Error("Cannot create settings. " + error);
 		}
 		Config.Validate();
 	}
@@ -191,7 +191,7 @@ class DreamCodeLockRules
 	static void Log(string message, PlayerBase player, DigitalCodeLock lock)
 	{
 		if (Config.LogAccess && player && player.GetIdentity())
-			Print("[MeFriendos Code Lock] " + message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
+			DreamCodeLockLog.Info(message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
 	}
 
 	static void SendConfig(PlayerBase player, PlayerIdentity identity)
