@@ -1,4 +1,3 @@
-// Made by PapaGordon
 modded class DigitalCodeLock
 {
 	protected ref DreamCodeLockAccess m_DreamAccess = new DreamCodeLockAccess();

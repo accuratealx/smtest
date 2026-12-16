@@ -1,4 +1,3 @@
-// Made by PapaGordon
 class DreamCodeLockUseAction : ActionInteractBase
 {
 	override bool IsUsingProxies() { return true; }
