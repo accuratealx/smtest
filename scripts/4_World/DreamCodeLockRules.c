@@ -1,7 +1,6 @@
 // Made by PapaGordon
-class MFCodeLockConfig
+class DreamCodeLockConfig
 {
-	int Version = 1;
 	bool RememberAccess = true;
 	bool AutoLockGates = true;
 	bool LogAccess = true;
@@ -18,19 +17,23 @@ class MFCodeLockConfig
 	}
 };
 
-class MFCodeLockAccess
+class DreamCodeLockAccess
 {
-	int Version = 1;
 	string Owner;
 	int CodeTag;
 	ref array<string> Guests = new array<string>();
 };
 
-class MFCodeLockRules
+class DreamCodeLockRules
 {
 	static const int CONFIG_RPC = 9042410;
-	static const string DIRECTORY = "$profile:MeFriendosCodeLock";
-	static ref MFCodeLockConfig Config = new MFCodeLockConfig();
+	// Vanilla gate slot; config.cpp adds it to the supported storages.
+	static const string SLOT = "Att_CodeLock";
+	static const string ROOT_DIRECTORY = "$profile:Dream";
+	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
+	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
+	static const string SETTINGS_PATH = "$profile:Dream/DigitalCodeLock/Settings.json";
+	static ref DreamCodeLockConfig Config = new DreamCodeLockConfig();
 	static bool Loaded;
 	static bool Ready = true;
 
@@ -39,23 +42,28 @@ class MFCodeLockRules
 		if (Loaded || !GetGame().IsServer())
 			return;
 		Loaded = true;
+		// MakeDirectory creates one level at a time.
+		if (!FileExist(ROOT_DIRECTORY))
+			MakeDirectory(ROOT_DIRECTORY);
 		if (!FileExist(DIRECTORY))
 			MakeDirectory(DIRECTORY);
-		string path = DIRECTORY + "/config.json";
+		if (!FileExist(LOCKS_DIRECTORY))
+			MakeDirectory(LOCKS_DIRECTORY);
+		string path = SETTINGS_PATH;
 		string error;
 		if (FileExist(path))
 		{
-			if (!JsonFileLoader<MFCodeLockConfig>.LoadFile(path, Config, error) || !Config || Config.Version != 1)
+			if (!JsonFileLoader<DreamCodeLockConfig>.LoadFile(path, Config, error) || !Config)
 			{
 				Ready = false;
-				Print("[MeFriendos Code Lock] Cannot read config; managed lock actions disabled. " + error);
+				DreamCodeLockLog.Error("Cannot read settings; managed lock actions disabled. " + error);
 				return;
 			}
 		}
-		else if (!JsonFileLoader<MFCodeLockConfig>.SaveFile(path, Config, error))
+		else if (!JsonFileLoader<DreamCodeLockConfig>.SaveFile(path, Config, error))
 		{
 			Ready = false;
-			Print("[MeFriendos Code Lock] Cannot create config. " + error);
+			DreamCodeLockLog.Error("Cannot create settings. " + error);
 		}
 		Config.Validate();
 	}
@@ -91,10 +99,7 @@ class MFCodeLockRules
 		EntityAI host = EntityAI.Cast(target);
 		if (!host)
 			return null;
-		lock = DigitalCodeLock.Cast(host.FindAttachmentBySlotName("MF_Att_CodeLock"));
-		if (!lock)
-			lock = DigitalCodeLock.Cast(host.FindAttachmentBySlotName("Att_CodeLock"));
-		return lock;
+		return DigitalCodeLock.Cast(host.FindAttachmentBySlotName(SLOT));
 	}
 
 	static EntityAI TargetHost(ActionTarget target)
@@ -160,7 +165,7 @@ class MFCodeLockRules
 
 	static bool CanUse(PlayerBase player, DigitalCodeLock lock)
 	{
-		return Ready && player && player.GetIdentity() && player.IsAlive() && !player.IsUnconscious() && !player.IsRestrained() && !player.IsInVehicle() && lock && lock.MFManaged() && !lock.IsRuined() && InReach(player, lock.GetHierarchyParent()) && HasLineOfSight(player, lock.GetHierarchyParent());
+		return Ready && player && player.GetIdentity() && player.IsAlive() && !player.IsUnconscious() && !player.IsRestrained() && !player.IsInVehicle() && lock && lock.DreamManaged() && !lock.IsRuined() && InReach(player, lock.GetHierarchyParent()) && HasLineOfSight(player, lock.GetHierarchyParent());
 	}
 
 	static bool InReach(PlayerBase player, EntityAI host)
@@ -187,7 +192,7 @@ class MFCodeLockRules
 	static void Log(string message, PlayerBase player, DigitalCodeLock lock)
 	{
 		if (Config.LogAccess && player && player.GetIdentity())
-			Print("[MeFriendos Code Lock] " + message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
+			DreamCodeLockLog.Info(message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
 	}
 
 	static void SendConfig(PlayerBase player, PlayerIdentity identity)
