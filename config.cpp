@@ -14,10 +14,6 @@ class CfgMods
 {
 	class DreamDigitalCodeLock
 	{
-		dir = "DreamDigitalCodeLock";
-		name = "DreamDigitalCodeLock";
-		author = "PapaGordon";
-		version = "1.1.0";
 		type = "mod";
 		dependencies[] = {"World","Mission"};
 		class defs
