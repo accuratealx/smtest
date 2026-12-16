@@ -33,6 +33,7 @@ class DreamCodeLockRules
 	static const string SLOT = "Att_CodeLock";
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
+	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
 	static const string SETTINGS_PATH = "$profile:Dream/DigitalCodeLock/Settings.json";
 	static ref DreamCodeLockConfig Config = new DreamCodeLockConfig();
 	static bool Loaded;
@@ -48,6 +49,8 @@ class DreamCodeLockRules
 			MakeDirectory(ROOT_DIRECTORY);
 		if (!FileExist(DIRECTORY))
 			MakeDirectory(DIRECTORY);
+		if (!FileExist(LOCKS_DIRECTORY))
+			MakeDirectory(LOCKS_DIRECTORY);
 		string path = SETTINGS_PATH;
 		string error;
 		if (FileExist(path))

@@ -41,7 +41,7 @@ modded class DigitalCodeLock
 		GetPersistentID(a, b, c, d);
 		if (a == 0 && b == 0 && c == 0 && d == 0)
 			return "";
-		return DreamCodeLockRules.DIRECTORY + "/" + a.ToString() + "_" + b.ToString() + "_" + c.ToString() + "_" + d.ToString() + ".json";
+		return DreamCodeLockRules.LOCKS_DIRECTORY + "/" + a.ToString() + "_" + b.ToString() + "_" + c.ToString() + "_" + d.ToString() + ".json";
 	}
 
 	bool DreamSaveAccess()
