@@ -1,15 +1,8 @@
-////////////////////////////////////////////////////////////////////
-//DeRap: config.bin
-//Produced from mikero's Dos Tools Dll version 9.45
-//https://mikero.bytex.digital/Downloads
-//'now' is Sun Nov 29 02:30:15 2026 : 'file' last modified on Thu Jan 01 03:00:00 1970
-////////////////////////////////////////////////////////////////////
-
 #define _ARMA_
 
 class CfgPatches
 {
-	class Dream_CodeLock
+	class DreamDigitalCodeLock
 	{
 		units[] = {};
 		weapons[] = {};
@@ -19,10 +12,10 @@ class CfgPatches
 };
 class CfgMods
 {
-	class MeFriendosCodeLock
+	class DreamDigitalCodeLock
 	{
-		dir = "MeFriendosCodeLock";
-		name = "Digital Lock Extensions";
+		dir = "DreamDigitalCodeLock";
+		name = "DreamDigitalCodeLock";
 		author = "PapaGordon";
 		version = "1.1.0";
 		type = "mod";
@@ -32,12 +25,12 @@ class CfgMods
 			class worldScriptModule
 			{
 				value = "";
-				files[] = {"MeFriendosCodeLock/scripts/4_World"};
+				files[] = {"DreamDigitalCodeLock/scripts/4_World"};
 			};
 			class missionScriptModule
 			{
 				value = "";
-				files[] = {"MeFriendosCodeLock/scripts/5_Mission"};
+				files[] = {"DreamDigitalCodeLock/scripts/5_Mission"};
 			};
 		};
 	};
