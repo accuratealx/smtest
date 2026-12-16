@@ -1,4 +1,3 @@
-// Made by PapaGordon
 modded class MissionServer
 {
 	override void OnInit()

@@ -1,4 +1,3 @@
-// Made by PapaGordon
 class DreamCodeLockConfig
 {
 	bool RememberAccess = true;
