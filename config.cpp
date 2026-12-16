@@ -9,7 +9,7 @@
 
 class CfgPatches
 {
-	class MF_CodeLock
+	class Dream_CodeLock
 	{
 		units[] = {};
 		weapons[] = {};
