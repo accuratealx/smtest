@@ -1,7 +1,6 @@
 // Made by PapaGordon
 class DreamCodeLockConfig
 {
-	int Version = 1;
 	bool RememberAccess = true;
 	bool AutoLockGates = true;
 	bool LogAccess = true;
@@ -55,7 +54,7 @@ class DreamCodeLockRules
 		string error;
 		if (FileExist(path))
 		{
-			if (!JsonFileLoader<DreamCodeLockConfig>.LoadFile(path, Config, error) || !Config || Config.Version != 1)
+			if (!JsonFileLoader<DreamCodeLockConfig>.LoadFile(path, Config, error) || !Config)
 			{
 				Ready = false;
 				DreamCodeLockLog.Error("Cannot read settings; managed lock actions disabled. " + error);
