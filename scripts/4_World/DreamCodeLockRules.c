@@ -31,7 +31,9 @@ class DreamCodeLockRules
 	static const int CONFIG_RPC = 9042410;
 	// Vanilla gate slot; config.cpp adds it to the supported storages.
 	static const string SLOT = "Att_CodeLock";
-	static const string DIRECTORY = "$profile:MeFriendosCodeLock";
+	static const string ROOT_DIRECTORY = "$profile:Dream";
+	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
+	static const string SETTINGS_PATH = "$profile:Dream/DigitalCodeLock/Settings.json";
 	static ref DreamCodeLockConfig Config = new DreamCodeLockConfig();
 	static bool Loaded;
 	static bool Ready = true;
@@ -41,9 +43,12 @@ class DreamCodeLockRules
 		if (Loaded || !GetGame().IsServer())
 			return;
 		Loaded = true;
+		// MakeDirectory creates one level at a time.
+		if (!FileExist(ROOT_DIRECTORY))
+			MakeDirectory(ROOT_DIRECTORY);
 		if (!FileExist(DIRECTORY))
 			MakeDirectory(DIRECTORY);
-		string path = DIRECTORY + "/config.json";
+		string path = SETTINGS_PATH;
 		string error;
 		if (FileExist(path))
 		{
