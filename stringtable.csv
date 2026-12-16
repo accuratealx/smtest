@@ -1,0 +1,10 @@
+Language,original,english,czech,german,russian,polish,hungarian,italian,spanish,french,chinese,japanese,portuguese,chinesesimp
+STR_MFCL_SLOT,Digital code lock,Digital code lock,,Digitales Codeschloss,,,,,,,,,,
+STR_MFCL_USE,Use keypad,Use keypad,,Keypad verwenden,,,,,,,,,,
+STR_MFCL_LOCK,Lock,Lock,,Abschließen,,,,,,,,,,
+STR_MFCL_RESET,Owner: reset code,Owner: reset code,,Besitzer: Code zurücksetzen,,,,,,,,,,
+STR_MFCL_CLEAR,Owner: clear guests,Owner: clear guests,,Besitzer: Gastzugriffe löschen,,,,,,,,,,
+STR_MFCL_REMOVE,Owner: remove lock,Owner: remove lock,,Besitzer: Schloss abnehmen,,,,,,,,,,
+STR_MFCL_ATTACH,Attach code lock,Attach code lock,,Codeschloss anbringen,,,,,,,,,,
+STR_MFCL_CODE_RESET,Code reset. Enter a new code; all guests have been removed.,Code reset. Enter a new code; all guests have been removed.,,Code zurückgesetzt. Neuen Code eingeben; alle Gastzugriffe wurden entfernt.,,,,,,,,,,
+STR_MFCL_CLEARED,All remembered guests have been removed.,All remembered guests have been removed.,,Alle gespeicherten Gastzugriffe wurden entfernt.,,,,,,,,,,
