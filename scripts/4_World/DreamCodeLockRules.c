@@ -19,7 +19,6 @@ class DreamCodeLockConfig
 
 class DreamCodeLockAccess
 {
-	int Version = 1;
 	string Owner;
 	int CodeTag;
 	ref array<string> Guests = new array<string>();

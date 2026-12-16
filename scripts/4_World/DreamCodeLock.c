@@ -75,7 +75,7 @@ modded class DigitalCodeLock
 			return;
 		DreamCodeLockAccess loaded;
 		string error;
-		if (!JsonFileLoader<DreamCodeLockAccess>.LoadFile(path, loaded, error) || !loaded || loaded.Version != 1 || !loaded.Guests)
+		if (!JsonFileLoader<DreamCodeLockAccess>.LoadFile(path, loaded, error) || !loaded || !loaded.Guests)
 		{
 			m_DreamAccessReady = false;
 			DreamCodeLockLog.Error("Invalid access data; remembered access disabled. " + error);
