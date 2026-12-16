@@ -42,50 +42,36 @@ class CfgMods
 		};
 	};
 };
-class CfgSlots
-{
-	class Slot_MF_Att_CodeLock
-	{
-		name = "MF_Att_CodeLock";
-		displayName = "$STR_MFCL_SLOT";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
-	};
-};
 class CfgVehicles
 {
-	class Inventory_Base;
 	class Container_Base;
 	class TentBase;
-	class DigitalCodeLock: Inventory_Base
-	{
-		inventorySlot[] += {"MF_Att_CodeLock"};
-	};
 	class MediumTent: TentBase
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class LargeTent: TentBase
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class CarTent: TentBase
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class PartyTent: TentBase
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class WoodenCrate: Container_Base
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class SeaChest: Container_Base
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 	class Barrel_ColorBase: Container_Base
 	{
-		attachments[] += {"MF_Att_CodeLock"};
+		attachments[] += {"Att_CodeLock"};
 	};
 };

@@ -38,7 +38,7 @@ modded class ItemBase
 	{
 		if (MFCodeLockRules.Find(this) && (attachment.IsKindOf("ExpansionCodeLock") || attachment.IsKindOf("CombinationLock")))
 			return false;
-		if (DigitalCodeLock.Cast(attachment) && slotId == InventorySlots.GetSlotIdFromString("MF_Att_CodeLock"))
+		if (DigitalCodeLock.Cast(attachment) && slotId == InventorySlots.GetSlotIdFromString(MFCodeLockRules.SLOT))
 			return MFCodeLockRules.CanAttach(this) && super.CanReceiveAttachment(attachment, slotId);
 		return !MFStorageLocked() && super.CanReceiveAttachment(attachment, slotId);
 	}

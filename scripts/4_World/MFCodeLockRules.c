@@ -29,6 +29,8 @@ class MFCodeLockAccess
 class MFCodeLockRules
 {
 	static const int CONFIG_RPC = 9042410;
+	// Vanilla gate slot; config.cpp adds it to the supported storages.
+	static const string SLOT = "Att_CodeLock";
 	static const string DIRECTORY = "$profile:MeFriendosCodeLock";
 	static ref MFCodeLockConfig Config = new MFCodeLockConfig();
 	static bool Loaded;
@@ -91,10 +93,7 @@ class MFCodeLockRules
 		EntityAI host = EntityAI.Cast(target);
 		if (!host)
 			return null;
-		lock = DigitalCodeLock.Cast(host.FindAttachmentBySlotName("MF_Att_CodeLock"));
-		if (!lock)
-			lock = DigitalCodeLock.Cast(host.FindAttachmentBySlotName("Att_CodeLock"));
-		return lock;
+		return DigitalCodeLock.Cast(host.FindAttachmentBySlotName(SLOT));
 	}
 
 	static EntityAI TargetHost(ActionTarget target)

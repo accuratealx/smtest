@@ -1,5 +1,4 @@
 Language,original,english,czech,german,russian,polish,hungarian,italian,spanish,french,chinese,japanese,portuguese,chinesesimp
-STR_MFCL_SLOT,Digital code lock,Digital code lock,,Digitales Codeschloss,,,,,,,,,,
 STR_MFCL_USE,Use keypad,Use keypad,,Keypad verwenden,,,,,,,,,,
 STR_MFCL_LOCK,Lock,Lock,,Abschließen,,,,,,,,,,
 STR_MFCL_RESET,Owner: reset code,Owner: reset code,,Besitzer: Code zurücksetzen,,,,,,,,,,

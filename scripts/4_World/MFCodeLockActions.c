@@ -151,7 +151,7 @@ class MFCodeLockAttachAction : ActionSingleUseBase
 		if (!host || !ActionCondition(action_data.m_Player, action_data.m_Target, action_data.m_MainItem))
 			return;
 		ClearInventoryReservationEx(action_data);
-		action_data.m_Player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString("MF_Att_CodeLock"));
+		action_data.m_Player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString(MFCodeLockRules.SLOT));
 	}
 
 	override void OnExecuteServer(ActionData action_data)
@@ -167,7 +167,7 @@ class MFCodeLockAttachAction : ActionSingleUseBase
 		PlayerBase player = action_data.m_Player;
 		if (!host || !player || !MFCodeLockRules.InReach(player, host) || !ActionCondition(player, action_data.m_Target, action_data.m_MainItem))
 			return;
-		player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString("MF_Att_CodeLock"));
+		player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString(MFCodeLockRules.SLOT));
 	}
 };
 
