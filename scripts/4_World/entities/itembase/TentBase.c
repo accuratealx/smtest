@@ -1,5 +1,7 @@
 modded class TentBase
 {
+	protected bool m_DreamQuiet;
+
 	bool DreamStorageLocked()
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.Find(this);
@@ -15,8 +17,18 @@ modded class TentBase
 			selection.ToLower();
 			bool closed = (m_OpeningMask & toggle.GetOpeningBit()) != 0;
 			if (DreamIsEntrance(toggle) && closed == open && CanToggleAnimations(selection))
+			{
+				m_DreamQuiet = true;
 				ToggleAnimation(selection);
+				m_DreamQuiet = false;
+			}
 		}
+	}
+
+	override void StartItemSoundServer(int id, int slotId)
+	{
+		if (!m_DreamQuiet)
+			super.StartItemSoundServer(id, slotId);
 	}
 
 	bool DreamToggleBlocked(string selection)
