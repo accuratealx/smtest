@@ -6,6 +6,9 @@ class DreamCodeLockAccess
 	string Owner;
 	int CodeTag;
 	ref map<string, int> Guests = new map<string, int>();
+	// Owner or guests differ from the file; a changed PIN is found by CodeTag instead.
+	[NonSerialized()]
+	protected bool m_Unsaved;
 
 	static int Tag(string pin)
 	{
@@ -21,7 +24,45 @@ class DreamCodeLockAccess
 		return DreamCodeLockRules.LOCKS_DIRECTORY + "/" + a.ToString() + "_" + b.ToString() + "_" + c.ToString() + "_" + d.ToString() + DreamCodeLockRules.JSON_EXTENSION;
 	}
 
-	bool Save(string path, out string error)
+	// The first player to be remembered becomes the owner, later ones are guests.
+	void Remember(string uid)
+	{
+		if (Owner == "")
+		{
+			Owner = uid;
+			m_Unsaved = true;
+		}
+		else if (Owner != uid && !Guests.Contains(uid))
+		{
+			Guests.Set(uid, 1);
+			m_Unsaved = true;
+		}
+	}
+
+	void ClearGuests()
+	{
+		Guests.Clear();
+		m_Unsaved = true;
+	}
+
+	void MarkUnsaved()
+	{
+		m_Unsaved = true;
+	}
+
+	// Writes the file only if it would differ from the last one written or read.
+	bool SaveChanges(string path, int codeTag, out string error)
+	{
+		if (!m_Unsaved && CodeTag == codeTag)
+			return true;
+		CodeTag = codeTag;
+		if (!Save(path, error))
+			return false;
+		m_Unsaved = false;
+		return true;
+	}
+
+	protected bool Save(string path, out string error)
 	{
 		DreamCodeLockRules.CreateDirectories();
 		string temporary = path + DreamCodeLockRules.TEMPORARY_EXTENSION;

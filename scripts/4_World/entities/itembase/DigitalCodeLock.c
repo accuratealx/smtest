@@ -67,9 +67,8 @@ modded class DigitalCodeLock
 		string path = DreamCodeLockAccess.PathFor(this);
 		if (path == "")
 			return true;
-		m_DreamAccess.CodeTag = DreamCodeLockAccess.Tag(GetLockPIN());
 		string error;
-		if (m_DreamAccess.Save(path, error))
+		if (m_DreamAccess.SaveChanges(path, DreamCodeLockAccess.Tag(GetLockPIN()), error))
 			return true;
 		m_DreamAccessReady = false;
 		ErrorEx(DreamCodeLockRules.LOG_PREFIX + "access data could not be saved. " + error);
@@ -91,6 +90,8 @@ modded class DigitalCodeLock
 		}
 		if (loaded.CodeTag == DreamCodeLockAccess.Tag(GetLockPIN()))
 			m_DreamAccess = loaded;
+		else
+			m_DreamAccess.MarkUnsaved(); // The next save overwrites the stale file.
 		DreamSyncOwner();
 	}
 
@@ -98,11 +99,7 @@ modded class DigitalCodeLock
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
 			return;
-		string uid = player.GetIdentity().GetPlainId();
-		if (m_DreamAccess.Owner == "")
-			m_DreamAccess.Owner = uid;
-		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamIsOwner(player))
-			m_DreamAccess.Guests.Set(uid, 1);
+		m_DreamAccess.Remember(player.GetIdentity().GetPlainId());
 		DreamSyncOwner();
 		DreamSaveAccess();
 	}
@@ -133,7 +130,7 @@ modded class DigitalCodeLock
 
 	void DreamClearGuests()
 	{
-		m_DreamAccess.Guests.Clear();
+		m_DreamAccess.ClearGuests();
 		DreamSaveAccess();
 	}
 
