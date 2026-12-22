@@ -45,6 +45,8 @@ class DreamCodeLockRules
 			return;
 		}
 		Settings = loaded;
+		if (DreamCodeLockSettingsMigration.Required(SETTINGS_FILE))
+			DreamCodeLockSettingsMigration.Apply(SETTINGS_FILE, Settings);
 	}
 
 	static bool IsAdmin(PlayerBase player)
