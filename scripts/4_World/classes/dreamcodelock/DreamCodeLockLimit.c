@@ -39,7 +39,7 @@ class DreamCodeLockLimit
 		#endif
 		if (Count(player.GetIdentity().GetPlainId()) < limit)
 			return false;
-		NotificationSystem.SendNotificationToPlayerExtended(player, 5, "#DREAM_DIGITALCODELOCK_LIMIT");
+		NotificationSystem.SendNotificationToPlayerExtended(player, 5, "#DREAM_DIGITALCODELOCK_MESSAGE", "#DREAM_DIGITALCODELOCK_LIMIT");
 		return true;
 	}
 };
