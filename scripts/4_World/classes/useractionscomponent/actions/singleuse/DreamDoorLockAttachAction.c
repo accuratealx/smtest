@@ -16,7 +16,10 @@ class DreamDoorLockAttachAction : ActionSingleUseBase
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		DigitalCodeLock lock = DigitalCodeLock.Cast(item);
-		if (!lock || DigitalCodeLock_Bunker.Cast(lock) || !lock.HasEnergy())
+		if (!lock || DigitalCodeLock_Bunker.Cast(lock))
+			return false;
+		Battery9V battery = lock.GetBattery();
+		if (!battery || battery.GetCompEM().GetEnergy() <= 0)
 			return false;
 		DreamDoorTarget door = DreamDoorTarget.From(target);
 		return door && DreamDoorHost.CanAttach(door);
