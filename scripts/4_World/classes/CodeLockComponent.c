@@ -32,7 +32,7 @@ modded class CodeLockComponent
 		{
 			if (!DreamChangeCode(lock, pin))
 				return false;
-			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.CHANGE_CODE, lock.GetHierarchyParent());
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.CHANGE_CODE, lock.GetHierarchyParent(), pin);
 			return true;
 		}
 		if (HasBruteForceProtection())
@@ -50,13 +50,13 @@ modded class CodeLockComponent
 				return false;
 			lock.DreamRemember(player);
 			DreamCodeLockHost.Close(lock);
-			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.SET_CODE, lock.GetHierarchyParent());
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.SET_CODE, lock.GetHierarchyParent(), pin);
 			return true;
 		}
 		if (pin != GetLockPIN())
 		{
 			HandleBruteForceProtectionServer();
-			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.WRONG_CODE, lock.GetHierarchyParent());
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.WRONG_CODE, lock.GetHierarchyParent(), pin);
 			return false;
 		}
 		lock.DreamRemember(player);
