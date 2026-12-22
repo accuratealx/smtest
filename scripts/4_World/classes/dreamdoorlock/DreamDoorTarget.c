@@ -51,6 +51,11 @@ class DreamDoorTarget
 
 	bool InReach(PlayerBase player)
 	{
-		return player && vector.Distance(player.GetPosition(), Host.GetDoorSoundPos(Door)) <= 4.0;
+		if (!player)
+			return false;
+		vector position = Host.GetDoorSoundPos(Door);
+		if (position == vector.Zero)
+			return vector.Distance(player.GetPosition(), Host.GetPosition()) <= 50.0;
+		return vector.Distance(player.GetPosition(), position) <= 4.0;
 	}
 };
