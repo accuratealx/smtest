@@ -97,8 +97,6 @@ class DreamDoorKeypad
 		record.Guests.Clear();
 		if (mode == SET_CODE)
 			DreamDoorHost.Close(door, record);
-		else
-			DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CODE_CHANGED");
 		DreamDoorLocks.Set(record);
 		return true;
 	}

@@ -150,10 +150,4 @@ class DreamCodeLockRules
 			nearest[axis] = Math.Clamp(relativePosition[axis], minimum[axis], maximum[axis]);
 		return vector.Distance(player.GetPosition(), host.ModelToWorld(nearest)) <= 3.0;
 	}
-
-	static void Notify(PlayerBase player, string message)
-	{
-		if (player && player.GetIdentity())
-			player.RPCSingleParam(ERPCs.RPC_USER_ACTION_MESSAGE, new Param1<string>(message), true, player.GetIdentity());
-	}
 };
