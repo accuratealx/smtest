@@ -24,20 +24,24 @@ modded class DigitalCodeLock
 		AddAction(DreamDoorLockAttachAction);
 	}
 
-	bool DreamOwner(PlayerBase player)
-	{
-		return player && player.GetIdentity() && m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetPlainId();
-	}
-
 	bool DreamIsOwner(PlayerBase player)
 	{
+		if (!player || !player.GetIdentity())
+			return false;
 		if (GetGame().IsServer())
-			return DreamOwner(player);
-		return m_DreamOwnerHash != 0 && player && player.GetIdentity() && player.GetIdentity().GetPlainId().Hash() == m_DreamOwnerHash;
+			return m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetPlainId();
+		return m_DreamOwnerHash != 0 && player.GetIdentity().GetPlainId().Hash() == m_DreamOwnerHash;
+	}
+
+	string DreamOwnerId()
+	{
+		return m_DreamAccess.Owner;
 	}
 
 	protected void DreamSyncOwner()
 	{
+		if (GetGame().IsServer())
+			DreamCodeLockLimit.Track(this, m_DreamAccess.Owner != "");
 		m_DreamOwnerHash = 0;
 		if (m_DreamAccess.Owner != "")
 			m_DreamOwnerHash = m_DreamAccess.Owner.Hash();
@@ -48,12 +52,12 @@ modded class DigitalCodeLock
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
 			return false;
-		return DreamOwner(player) || m_DreamAccess.Guests.Contains(player.GetIdentity().GetPlainId());
+		return DreamIsOwner(player) || m_DreamAccess.Guests.Contains(player.GetIdentity().GetPlainId());
 	}
 
 	bool DreamMaySetCode(PlayerBase player)
 	{
-		return m_DreamAccessReady && (m_DreamAccess.Owner == "" || DreamOwner(player));
+		return m_DreamAccessReady && (m_DreamAccess.Owner == "" || DreamIsOwner(player));
 	}
 
 	bool DreamSaveAccess()
@@ -97,7 +101,7 @@ modded class DigitalCodeLock
 		string uid = player.GetIdentity().GetPlainId();
 		if (m_DreamAccess.Owner == "")
 			m_DreamAccess.Owner = uid;
-		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamOwner(player))
+		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamIsOwner(player))
 			m_DreamAccess.Guests.Set(uid, 1);
 		DreamSyncOwner();
 		DreamSaveAccess();
@@ -106,29 +110,25 @@ modded class DigitalCodeLock
 	void DreamUpdateInventory()
 	{
 		EntityAI host = GetHierarchyParent();
-		if (!host || !DreamCodeLockRules.IsLockableTent(host))
-			return;
-		if (IsLocked())
+		if (!IsLocked() || !DreamCodeLockRules.IsLockableTent(host))
 		{
-			if (!m_DreamInventoryHost || !host.GetInventory().IsInventoryLockedForLockType(HIDE_INV_FROM_SCRIPT))
-			{
-				host.GetInventory().LockInventory(HIDE_INV_FROM_SCRIPT);
-				m_DreamInventoryHost = host;
-			}
-		}
-		else
 			DreamReleaseInventory();
+			return;
+		}
+		if (m_DreamInventoryHost && host.GetInventory().IsInventoryLockedForLockType(HIDE_INV_FROM_SCRIPT))
+			return;
+		host.GetInventory().LockInventory(HIDE_INV_FROM_SCRIPT);
+		m_DreamInventoryHost = host;
 	}
 
 	void DreamReleaseInventory()
 	{
-		if (m_DreamInventoryHost)
-		{
-			GameInventory inventory = m_DreamInventoryHost.GetInventory();
-			if (inventory && inventory.IsInventoryLockedForLockType(HIDE_INV_FROM_SCRIPT))
-				inventory.UnlockInventory(HIDE_INV_FROM_SCRIPT);
-			m_DreamInventoryHost = null;
-		}
+		if (!m_DreamInventoryHost)
+			return;
+		GameInventory inventory = m_DreamInventoryHost.GetInventory();
+		if (inventory && inventory.IsInventoryLockedForLockType(HIDE_INV_FROM_SCRIPT))
+			inventory.UnlockInventory(HIDE_INV_FROM_SCRIPT);
+		m_DreamInventoryHost = null;
 	}
 
 	void DreamClearGuests()
@@ -186,6 +186,7 @@ modded class DigitalCodeLock
 	override void EEDelete(EntityAI parent)
 	{
 		DreamReleaseInventory();
+		DreamCodeLockLimit.Track(this, false);
 		super.EEDelete(parent);
 	}
 

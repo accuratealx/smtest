@@ -1,0 +1,35 @@
+class DreamCodeLockLimit
+{
+	protected static ref array<DigitalCodeLock> s_Locks = new array<DigitalCodeLock>();
+
+	static void Track(DigitalCodeLock lock, bool owned)
+	{
+		int index = s_Locks.Find(lock);
+		if (owned && index < 0)
+			s_Locks.Insert(lock);
+		else if (!owned && index >= 0)
+			s_Locks.Remove(index);
+	}
+
+	static int Count(string uid)
+	{
+		int count = DreamDoorLocks.CountOwned(uid);
+		foreach (DigitalCodeLock lock : s_Locks)
+		{
+			if (lock && lock.DreamOwnerId() == uid)
+				count++;
+		}
+		return count;
+	}
+
+	static bool Reached(PlayerBase player)
+	{
+		int limit = DreamCodeLockRules.Settings.MaxLocksPerPlayer;
+		if (limit <= 0 || !player || !player.GetIdentity() || DreamCodeLockRules.IsAdmin(player))
+			return false;
+		if (Count(player.GetIdentity().GetPlainId()) < limit)
+			return false;
+		NotificationSystem.SendNotificationToPlayerExtended(player, 5, "#DREAM_DIGITALCODELOCK_LIMIT");
+		return true;
+	}
+};
