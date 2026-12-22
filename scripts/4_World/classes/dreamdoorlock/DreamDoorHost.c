@@ -3,10 +3,21 @@ class DreamDoorHost
 	static bool CanAttach(DreamDoorTarget door)
 	{
 		Building host = door.Host;
-		if (door.Registered() || door.IsLocked() || host.CanUseConstruction() || Land_Underground_EntranceBase.Cast(host))
+		if (door.Registered() || door.IsLocked() || host.CanUseConstruction() || Land_Underground_EntranceBase.Cast(host) || IsVehicleHull(host))
 			return false;
 		GameInventory inventory = host.GetInventory();
 		return !inventory || !inventory.HasAttachmentSlot(InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT));
+	}
+
+	// Most wrecks have no script class (scripts declare only a few), so the
+	// config class name is the one thing they share. Only new locks are refused.
+	private static bool IsVehicleHull(Building host)
+	{
+		string type = host.GetType();
+		type.ToLower();
+		if (type.Contains("wreck"))
+			return true;
+		return type.Contains("land_train_") || type.Contains("staticobj_train_") || type.Contains("land_ship_") || type.Contains("land_boat_") || type.Contains("patrolboat");
 	}
 
 	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
