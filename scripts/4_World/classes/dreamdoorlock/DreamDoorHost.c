@@ -33,7 +33,7 @@ class DreamDoorHost
 		record.Locked = false;
 		DreamDoorLocks.Save(record);
 		if (door.IsLocked())
-			door.Host.UnlockDoor(door.Door);
+			door.Host.UnlockDoor(door.Door, false);
 		door.Host.OpenDoor(door.Door);
 	}
 
@@ -41,7 +41,10 @@ class DreamDoorHost
 	{
 		record.Locked = true;
 		DreamDoorLocks.Save(record);
-		door.Host.LockDoor(door.Door, true);
+		if (door.Host.IsDoorClosed(door.Door))
+			door.Host.LockDoor(door.Door);
+		else if (door.IsOpen())
+			door.Host.CloseDoor(door.Door);
 	}
 
 	static void Remove(PlayerBase player, DreamDoorTarget door)
@@ -50,7 +53,7 @@ class DreamDoorHost
 		if (!record)
 			return;
 		if (door.IsLocked())
-			door.Host.UnlockDoor(door.Door);
+			door.Host.UnlockDoor(door.Door, false);
 		DreamDoorLocks.Remove(door.Id);
 		EntityAI lock = EntityAI.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
 		if (!lock || record.Battery < 0)
