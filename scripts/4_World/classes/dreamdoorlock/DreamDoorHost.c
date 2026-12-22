@@ -54,8 +54,11 @@ class DreamDoorHost
 		if (door.IsLocked())
 			door.Host.UnlockDoor(door.Door, false);
 		DreamDoorLocks.Remove(door.Id);
-		EntityAI lock = EntityAI.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
-		if (!lock || record.Battery < 0)
+		DigitalCodeLock lock = DigitalCodeLock.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
+		if (!lock)
+			return;
+		lock.StartItemSoundServer(SoundConstants.ITEM_DIGITAL_LOCK_UNLOCK, 0);
+		if (record.Battery < 0)
 			return;
 		Battery9V battery = Battery9V.Cast(lock.GetInventory().CreateAttachment("Battery9V"));
 		if (battery)

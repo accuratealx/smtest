@@ -153,15 +153,16 @@ modded class DigitalCodeLock
 		player.GetTransform(transform);
 		InventoryLocation target = new InventoryLocation();
 		target.SetGround(this, transform);
-		SetLockState(false);
 		m_DreamRemoving = true;
+		SetLockState(false);
 		host.ServerTakeToDst(source, target);
 		m_DreamRemoving = false;
+		StartItemSoundServer(SoundConstants.ITEM_DIGITAL_LOCK_UNLOCK, 0);
 	}
 
 	override void StartItemSoundServer(int id, int slotId)
 	{
-		if ((id == SoundConstants.ITEM_DIGITAL_LOCK_LOCK || id == SoundConstants.ITEM_DIGITAL_LOCK_UNLOCK) && !DigitalCodeLock_Bunker.Cast(this) && DreamCodeLockRules.IsLockableTent(GetHierarchyParent()))
+		if (m_DreamRemoving || ((id == SoundConstants.ITEM_DIGITAL_LOCK_LOCK || id == SoundConstants.ITEM_DIGITAL_LOCK_UNLOCK) && !DigitalCodeLock_Bunker.Cast(this) && DreamCodeLockRules.IsLockableTent(GetHierarchyParent())))
 			return;
 		super.StartItemSoundServer(id, slotId);
 	}
