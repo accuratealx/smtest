@@ -1,4 +1,3 @@
-//! Opens the keypad for a lock that has no code yet, e.g. when the keypad was closed after attaching.
 class DreamCodeLockSetCodeAction : DreamCodeLockActionBase
 {
 	void DreamCodeLockSetCodeAction()

@@ -1,4 +1,3 @@
-//! Closes and locks a gate or tent. An open gate is left to the vanilla close action, which locks it too.
 class DreamCodeLockCloseAction : DreamCodeLockActionBase
 {
 	void DreamCodeLockCloseAction()

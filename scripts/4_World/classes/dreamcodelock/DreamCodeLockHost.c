@@ -1,7 +1,5 @@
-//! Opens and closes what a lock guards: a gate or the entrances of a tent. Server only.
 class DreamCodeLockHost
 {
-	//! Unlocks, then opens the gate or the tent entrances.
 	static void Open(DigitalCodeLock lock)
 	{
 		lock.SetLockState(false);
@@ -13,7 +11,6 @@ class DreamCodeLockHost
 			tent.DreamSetEntrancesOpen(true);
 	}
 
-	//! Closes the gate or the tent entrances, then locks.
 	static void Close(DigitalCodeLock lock)
 	{
 		Fence gate = Fence.Cast(lock.GetHierarchyParent());
