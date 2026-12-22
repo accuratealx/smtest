@@ -101,6 +101,8 @@ class DreamDoorKeypad
 		if (mode == SET_CODE)
 			DreamDoorHost.Close(door, record);
 		DreamDoorLocks.Set(record);
+		if (mode == SET_CODE)
+			DreamDoorSound.PlayLock(door);
 		return true;
 	}
 };
