@@ -27,6 +27,9 @@ class DreamCodeLockLimit
 		int limit = DreamCodeLockRules.Settings.MaxLocksPerPlayer;
 		if (limit <= 0 || !player || !player.GetIdentity())
 			return false;
+		#ifdef DIAG
+		Print("DreamDigitalCodeLock: limit " + limit.ToString() + ", locks " + Count(player.GetIdentity().GetPlainId()).ToString() + ", admin " + DreamCodeLockRules.IsAdmin(player).ToString());
+		#endif
 		#ifndef DIAG
 		if (DreamCodeLockRules.IsAdmin(player))
 			return false;
