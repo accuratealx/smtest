@@ -147,7 +147,7 @@ modded class DigitalCodeLock
 		m_DreamAccess.Guests.Clear();
 		ResetPIN();
 		DreamSaveAccess();
-		DreamCodeLockRules.Notify(player, "#STR_DREAMCL_CODE_RESET");
+		DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CODE_RESET");
 	}
 
 	void DreamClearGuests(PlayerBase player)
@@ -156,7 +156,7 @@ modded class DigitalCodeLock
 			return;
 		m_DreamAccess.Guests.Clear();
 		DreamSaveAccess();
-		DreamCodeLockRules.Notify(player, "#STR_DREAMCL_CLEARED");
+		DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CLEARED");
 	}
 
 	void DreamRemove(PlayerBase player)
