@@ -1,5 +1,5 @@
 class DreamCodeLockSettings
 {
-	int MaxDoorsPerPlayer;
+	int MaxLocksPerPlayer = 10;
 	ref array<string> Admins = new array<string>();
 };

@@ -40,7 +40,7 @@ class DreamCodeLockKeypad
 		if (!s_CodeChanges.Find(uid, change))
 			return false;
 		s_CodeChanges.Remove(uid);
-		return change.param1 == lock && GetGame().GetTime() < change.param2 && lock.DreamOwner(player);
+		return change.param1 == lock && GetGame().GetTime() < change.param2 && lock.DreamIsOwner(player);
 	}
 
 	static void ExpectAttach(ItemBase item)
