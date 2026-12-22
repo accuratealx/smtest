@@ -50,7 +50,7 @@ modded class DigitalCodeLock
 		string path = DreamAccessPath();
 		if (path == "")
 			return true; // Newly spawned items get their persistent ID on the first save.
-		DreamCodeLockRules.Load();
+		DreamCodeLockRules.CreateDirectories();
 		m_DreamAccess.CodeTag = GetLockPIN().Length() * 1000000 + GetLockPIN().ToInt();
 		string temporary = path + ".tmp";
 		string error;
@@ -91,7 +91,7 @@ modded class DigitalCodeLock
 		string uid = player.GetIdentity().GetId();
 		if (m_DreamAccess.Owner == "")
 			m_DreamAccess.Owner = uid;
-		else if (DreamCodeLockRules.Config.RememberAccess && m_DreamAccess.Guests.Find(uid) < 0 && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.Config.MaxGuests)
+		else if (m_DreamAccess.Guests.Find(uid) < 0 && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.MAX_GUESTS)
 			m_DreamAccess.Guests.Insert(uid);
 		DreamSaveAccess();
 	}
@@ -235,7 +235,7 @@ modded class DigitalCodeLock
 	{
 		if (GetGame().IsServer() && DreamManaged())
 		{
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamAcceptRequest(sender, DreamCodeLockRules.Config.AttemptIntervalMs))
+			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamAcceptRequest(sender, DreamCodeLockRules.ATTEMPT_INTERVAL_MS))
 				return;
 			if (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamAcceptRequest(sender, 100))
 				return;

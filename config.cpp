@@ -33,7 +33,6 @@ class CfgMods
 };
 class CfgVehicles
 {
-	class Container_Base;
 	class TentBase;
 	class MediumTent: TentBase
 	{
@@ -48,18 +47,6 @@ class CfgVehicles
 		attachments[] += {"Att_CodeLock"};
 	};
 	class PartyTent: TentBase
-	{
-		attachments[] += {"Att_CodeLock"};
-	};
-	class WoodenCrate: Container_Base
-	{
-		attachments[] += {"Att_CodeLock"};
-	};
-	class SeaChest: Container_Base
-	{
-		attachments[] += {"Att_CodeLock"};
-	};
-	class Barrel_ColorBase: Container_Base
 	{
 		attachments[] += {"Att_CodeLock"};
 	};
