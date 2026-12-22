@@ -1,12 +1,10 @@
 class DreamCodeLockAccess
 {
-	// Puts the code length above any code of DreamCodeLockRules.MAX_CODE_LENGTH digits.
 	protected static const int TAG_LENGTH_FACTOR = 1000000;
 
 	string Owner;
 	int CodeTag;
 	ref map<string, int> Guests = new map<string, int>();
-	// Owner or guests differ from the file; a changed PIN is found by CodeTag instead.
 	[NonSerialized()]
 	protected bool m_Unsaved;
 
@@ -24,7 +22,6 @@ class DreamCodeLockAccess
 		return DreamCodeLockRules.LOCKS_DIRECTORY + "/" + a.ToString() + "_" + b.ToString() + "_" + c.ToString() + "_" + d.ToString() + DreamCodeLockRules.JSON_EXTENSION;
 	}
 
-	// The first player to be remembered becomes the owner, later ones are guests.
 	void Remember(string uid)
 	{
 		if (Owner == "")
@@ -50,7 +47,6 @@ class DreamCodeLockAccess
 		m_Unsaved = true;
 	}
 
-	// Writes the file only if it would differ from the last one written or read.
 	bool SaveChanges(string path, int codeTag, out string error)
 	{
 		if (!m_Unsaved && CodeTag == codeTag)

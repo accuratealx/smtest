@@ -1,10 +1,5 @@
-// On a tent, lock actions are offered only while the cursor is on an entrance or on the lock.
-// Tent parts are proxies that do not exist over the network, so the client also sends the
-// proxy bone index (as vanilla does for IsUsingProxies actions) and the server checks it
-// while reading the request. The action target itself stays as vanilla reads it.
 class DreamCodeLockAim
 {
-	// Condition for the local cursor; a dedicated server has already checked in Read.
 	static bool OnLockPart(ActionTarget target)
 	{
 		if (GetGame().IsDedicatedServer())
@@ -31,7 +26,6 @@ class DreamCodeLockAim
 		return tent.DreamIsEntrancePart(tent.GetBoneObject(bone), target.GetComponentIndex());
 	}
 
-	// Null for doors, fences and the lock itself: those are not restricted.
 	protected static TentBase TargetTent(ActionTarget target)
 	{
 		EntityAI host = DreamCodeLockRules.TargetHost(target);
