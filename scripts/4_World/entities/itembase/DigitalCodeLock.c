@@ -161,9 +161,7 @@ modded class DigitalCodeLock
 
 	void DreamRemove(PlayerBase player)
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || IsLocked() || !DreamMaySetCode(player))
-			return;
-		if (!m_DreamAccessReady)
+		if (!DreamCodeLockRules.CanUse(player, this) || IsLocked() || !DreamMaySetCode(player)) // also requires readable access data
 			return;
 		m_DreamRemoving = true;
 		player.ServerDropEntity(this);
@@ -238,10 +236,14 @@ modded class DigitalCodeLock
 				GetGame().RPCSingleParam(this, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(false), true, sender);
 				return;
 			}
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamAcceptRequest(sender, 100))
+			// Responses only go server to client.
+			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE || (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamAcceptRequest(sender, 100)))
 				return;
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE)
-				return;
+		}
+		if (!GetGame().IsServer() && rpc_type == DreamCodeLockRules.RPC_OPEN_KEYPAD)
+		{
+			DreamCodeLockRules.OpenKeypad(this);
+			return;
 		}
 		super.OnRPC(sender, rpc_type, ctx);
 	}

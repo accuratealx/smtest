@@ -6,6 +6,8 @@ class DreamCodeLockRules
 	static const int MAX_GUESTS = 100;
 	// Minimum pause between code attempts of one player, on top of vanilla brute-force protection.
 	static const int ATTEMPT_INTERVAL_MS = 1500;
+	// Server tells a client to open the keypad; far from vanilla ERPCs values.
+	static const int RPC_OPEN_KEYPAD = 1146244353;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
@@ -124,6 +126,18 @@ class DreamCodeLockRules
 		for (int axis = 0; axis < 3; axis++)
 			nearest[axis] = Math.Clamp(relativePosition[axis], minimum[axis], maximum[axis]);
 		return vector.Distance(player.GetPosition(), host.ModelToWorld(nearest)) <= 3.0;
+	}
+
+	//! Opens the keypad menu for a lock on the client.
+	static void OpenKeypad(DigitalCodeLock lock)
+	{
+		#ifndef NO_GUI
+		if (GetGame().GetUIManager().GetMenu())
+			return;
+		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
+		if (menu)
+			menu.SetTargetLock(lock.GetCodeLockComponent());
+		#endif
 	}
 
 	static void Notify(PlayerBase player, string message)
