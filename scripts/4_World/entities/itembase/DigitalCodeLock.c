@@ -142,9 +142,16 @@ modded class DigitalCodeLock
 		if (!DreamCodeLockRules.CanUse(player, this) || (!DreamMaySetCode(player) && !DreamCodeLockRules.IsAdmin(player)))
 			return;
 		EntityAI host = GetHierarchyParent();
+		InventoryLocation source = new InventoryLocation();
+		if (!host || !GetInventory().GetCurrentInventoryLocation(source))
+			return;
+		vector transform[4];
+		player.GetTransform(transform);
+		InventoryLocation target = new InventoryLocation();
+		target.SetGround(this, transform);
 		SetLockState(false);
 		m_DreamRemoving = true;
-		host.GetInventory().DropEntity(InventoryMode.SERVER, host, this);
+		host.ServerTakeToDst(source, target);
 		m_DreamRemoving = false;
 	}
 
@@ -182,7 +189,9 @@ modded class DigitalCodeLock
 		{
 			m_DreamAccess = new DreamCodeLockAccess();
 			DreamSyncOwner();
-			DreamSaveAccess();
+			string path = DreamCodeLockAccess.PathFor(this);
+			if (path != "" && FileExist(path))
+				DeleteFile(path);
 		}
 		super.OnWasDetached(parent, slot_id);
 	}
