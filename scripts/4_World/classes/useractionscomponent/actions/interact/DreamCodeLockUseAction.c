@@ -19,29 +19,8 @@ class DreamCodeLockUseAction : ActionInteractBase
 		return lock && lock.DreamManaged() && lock.HasEnergy() && (!lock.HasPIN() || lock.IsLocked());
 	}
 
-	protected void OpenKeypad(ActionData data)
-	{
-		#ifndef NO_GUI
-		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(data.m_Target);
-		if (!lock)
-			return;
-		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
-		if (menu)
-			menu.SetTargetLock(lock.GetCodeLockComponent());
-		#endif
-	}
-
-	override void OnExecuteClient(ActionData action_data)
-	{
-		OpenKeypad(action_data);
-	}
-
-	override void OnExecute(ActionData action_data)
-	{
-		if (!GetGame().IsMultiplayer())
-			OpenKeypad(action_data);
-	}
-
+	// The server decides: owners and guests open at once, others get the keypad.
+	// Opening it on the client right away made it flash before the gate opened.
 	override void OnExecuteServer(ActionData action_data)
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(action_data.m_Target);
@@ -50,7 +29,11 @@ class DreamCodeLockUseAction : ActionInteractBase
 		if (lock.HasPIN() && lock.DreamAllowed(action_data.m_Player))
 		{
 			lock.SetLockState(false);
-			GetGame().RPCSingleParam(lock, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(true), true, action_data.m_Player.GetIdentity());
+			return;
 		}
+		if (GetGame().IsMultiplayer())
+			GetGame().RPCSingleParam(lock, DreamCodeLockRules.RPC_OPEN_KEYPAD, new Param1<bool>(true), true, action_data.m_Player.GetIdentity());
+		else
+			DreamCodeLockRules.OpenKeypad(lock);
 	}
 };
