@@ -3,10 +3,10 @@ modded class PlayerBase
 	override void SetActions(out TInputActionMap InputActionMap)
 	{
 		super.SetActions(InputActionMap);
-		AddAction(DreamCodeLockUseAction, InputActionMap);
-		AddAction(DreamCodeLockLockAction, InputActionMap);
-		AddAction(DreamCodeLockResetAction, InputActionMap);
-		AddAction(DreamCodeLockClearGuestsAction, InputActionMap);
+		AddAction(DreamCodeLockOpenAction, InputActionMap);
+		AddAction(DreamCodeLockCloseAction, InputActionMap);
+		AddAction(DreamCodeLockSetCodeAction, InputActionMap);
+		AddAction(DreamCodeLockChangeCodeAction, InputActionMap);
 		AddAction(DreamCodeLockRemoveAction, InputActionMap);
 	}
 };

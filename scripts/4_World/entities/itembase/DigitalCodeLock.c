@@ -1,10 +1,17 @@
 modded class DigitalCodeLock
 {
 	protected ref DreamCodeLockAccess m_DreamAccess = new DreamCodeLockAccess();
-	protected ref map<string, int> m_DreamRequests = new map<string, int>();
 	protected bool m_DreamRemoving;
 	protected bool m_DreamAccessReady = true;
 	protected EntityAI m_DreamInventoryHost;
+	// Hash of the owner UID, synced so clients know whom to offer the owner actions.
+	protected int m_DreamOwnerHash;
+
+	override protected void Init()
+	{
+		super.Init();
+		RegisterNetSyncVariableInt("m_DreamOwnerHash");
+	}
 
 	bool DreamManaged()
 	{
@@ -22,6 +29,22 @@ modded class DigitalCodeLock
 		return player && player.GetIdentity() && m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetId();
 	}
 
+	//! Owner check that also works on clients, through the synced owner hash.
+	bool DreamIsOwner(PlayerBase player)
+	{
+		if (GetGame().IsServer())
+			return DreamOwner(player);
+		return m_DreamOwnerHash != 0 && player && player.GetIdentity() && player.GetIdentity().GetId().Hash() == m_DreamOwnerHash;
+	}
+
+	protected void DreamSyncOwner()
+	{
+		m_DreamOwnerHash = 0;
+		if (m_DreamAccess.Owner != "")
+			m_DreamOwnerHash = m_DreamAccess.Owner.Hash();
+		SetSynchDirty();
+	}
+
 	bool DreamAllowed(PlayerBase player)
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
@@ -34,54 +57,38 @@ modded class DigitalCodeLock
 		return m_DreamAccessReady && (m_DreamAccess.Owner == "" || DreamOwner(player));
 	}
 
-	string DreamAccessPath()
-	{
-		int a, b, c, d;
-		GetPersistentID(a, b, c, d);
-		if (a == 0 && b == 0 && c == 0 && d == 0)
-			return "";
-		return DreamCodeLockRules.LOCKS_DIRECTORY + "/" + a.ToString() + "_" + b.ToString() + "_" + c.ToString() + "_" + d.ToString() + ".json";
-	}
-
 	bool DreamSaveAccess()
 	{
 		if (!GetGame().IsServer() || !m_DreamAccessReady)
 			return false;
-		string path = DreamAccessPath();
+		string path = DreamCodeLockAccess.PathFor(this);
 		if (path == "")
 			return true; // Newly spawned items get their persistent ID on the first save.
-		DreamCodeLockRules.CreateDirectories();
-		m_DreamAccess.CodeTag = GetLockPIN().Length() * 1000000 + GetLockPIN().ToInt();
-		string temporary = path + ".tmp";
+		m_DreamAccess.CodeTag = DreamCodeLockAccess.Tag(GetLockPIN());
 		string error;
-		bool saved = JsonFileLoader<DreamCodeLockAccess>.SaveFile(temporary, m_DreamAccess, error);
-		if (saved)
-			saved = CopyFile(temporary, path);
-		if (FileExist(temporary))
-			DeleteFile(temporary);
-		if (!saved)
-		{
-			m_DreamAccessReady = false;
-			ErrorEx("DreamDigitalCodeLock: access data could not be saved. " + error);
-		}
-		return saved;
+		if (m_DreamAccess.Save(path, error))
+			return true;
+		m_DreamAccessReady = false;
+		ErrorEx("DreamDigitalCodeLock: access data could not be saved. " + error);
+		return false;
 	}
 
 	void DreamLoadAccess()
 	{
-		string path = DreamAccessPath();
+		string path = DreamCodeLockAccess.PathFor(this);
 		if (path == "" || !FileExist(path))
 			return;
-		DreamCodeLockAccess loaded;
 		string error;
-		if (!JsonFileLoader<DreamCodeLockAccess>.LoadFile(path, loaded, error) || !loaded || !loaded.Guests)
+		DreamCodeLockAccess loaded = DreamCodeLockAccess.Load(path, error);
+		if (!loaded)
 		{
 			m_DreamAccessReady = false;
 			ErrorEx("DreamDigitalCodeLock: invalid access data, remembered access disabled. " + error);
 			return;
 		}
-		if (loaded.CodeTag == GetLockPIN().Length() * 1000000 + GetLockPIN().ToInt())
+		if (loaded.CodeTag == DreamCodeLockAccess.Tag(GetLockPIN()))
 			m_DreamAccess = loaded;
+		DreamSyncOwner();
 	}
 
 	void DreamRemember(PlayerBase player)
@@ -93,23 +100,8 @@ modded class DigitalCodeLock
 			m_DreamAccess.Owner = uid;
 		else if (m_DreamAccess.Guests.Find(uid) < 0 && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.MAX_GUESTS)
 			m_DreamAccess.Guests.Insert(uid);
+		DreamSyncOwner();
 		DreamSaveAccess();
-	}
-
-	bool DreamAcceptRequest(PlayerIdentity identity, int interval)
-	{
-		PlayerBase player = DreamCodeLockRules.Player(identity);
-		if (!DreamCodeLockRules.CanUse(player, this) || !HasEnergy())
-			return false;
-		string key = identity.GetId() + ":" + interval.ToString();
-		int next;
-		int now = GetGame().GetTime();
-		if (m_DreamRequests.Find(key, next) && now < next)
-			return false;
-		if (m_DreamRequests.Count() > 1000)
-			m_DreamRequests.Clear();
-		m_DreamRequests.Set(key, now + interval);
-		return true;
 	}
 
 	void DreamUpdateInventory()
@@ -140,29 +132,18 @@ modded class DigitalCodeLock
 		}
 	}
 
-	void DreamResetOwnerCode(PlayerBase player)
+	//! Forgets all members; used after the owner changed the code.
+	void DreamClearGuests()
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || !DreamOwner(player) || IsLocked())
-			return;
-		m_DreamAccess.Guests.Clear();
-		ResetPIN();
-		DreamSaveAccess();
-		DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CODE_RESET");
-	}
-
-	void DreamClearGuests(PlayerBase player)
-	{
-		if (!DreamCodeLockRules.CanUse(player, this) || !DreamOwner(player))
-			return;
 		m_DreamAccess.Guests.Clear();
 		DreamSaveAccess();
-		DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CLEARED");
 	}
 
 	void DreamRemove(PlayerBase player)
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || IsLocked() || !DreamMaySetCode(player)) // also requires readable access data
+		if (!DreamCodeLockRules.CanUse(player, this) || !DreamMaySetCode(player)) // also requires readable access data
 			return;
+		SetLockState(false);
 		m_DreamRemoving = true;
 		player.ServerDropEntity(this);
 		m_DreamRemoving = false;
@@ -201,9 +182,24 @@ modded class DigitalCodeLock
 		{
 			DreamReleaseInventory();
 			m_DreamAccess = new DreamCodeLockAccess();
+			DreamSyncOwner();
 			DreamSaveAccess();
 		}
 		super.OnWasDetached(parent, slot_id);
+	}
+
+	override void OnWasAttached(EntityAI parent, int slot_id)
+	{
+		super.OnWasAttached(parent, slot_id);
+		// Let the attach action finish first; an open menu would cut it off.
+		if (DreamCodeLockKeypad.TakeAttach(this))
+			GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamOpenNewKeypad, 500);
+	}
+
+	protected void DreamOpenNewKeypad()
+	{
+		if (DreamManaged() && !HasPIN() && HasEnergy())
+			DreamCodeLockKeypad.Open(this);
 	}
 
 	override void OnStoreSave(ParamsWriteContext ctx)
@@ -231,18 +227,18 @@ modded class DigitalCodeLock
 	{
 		if (GetGame().IsServer() && DreamManaged())
 		{
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamAcceptRequest(sender, DreamCodeLockRules.ATTEMPT_INTERVAL_MS))
+			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamCodeLockKeypad.AcceptRequest(this, sender, DreamCodeLockRules.ATTEMPT_INTERVAL_MS))
 			{
 				GetGame().RPCSingleParam(this, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(false), true, sender);
 				return;
 			}
 			// Responses only go server to client.
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE || (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamAcceptRequest(sender, 100)))
+			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE || (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamCodeLockKeypad.AcceptRequest(this, sender, 100)))
 				return;
 		}
 		if (!GetGame().IsServer() && rpc_type == DreamCodeLockRules.RPC_OPEN_KEYPAD)
 		{
-			DreamCodeLockRules.OpenKeypad(this);
+			DreamCodeLockKeypad.Open(this);
 			return;
 		}
 		super.OnRPC(sender, rpc_type, ctx);

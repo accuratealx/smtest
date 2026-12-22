@@ -1,15 +1,18 @@
-class DreamCodeLockRemoveAction : DreamCodeLockResetAction
+//! Owner only (or anyone while no code is set): drops the lock on the ground.
+class DreamCodeLockRemoveAction : DreamCodeLockActionBase
 {
-	void DreamCodeLockRemoveAction() { m_Text = "#DREAM_DIGITALCODELOCK_REMOVE"; }
-	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
+	void DreamCodeLockRemoveAction()
 	{
-		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);
-		return lock && lock.DreamManaged() && !lock.IsLocked();
+		m_Text = "#DREAM_DIGITALCODELOCK_REMOVE";
 	}
-	override void OnExecuteServer(ActionData action_data)
+
+	override protected bool LockCondition(PlayerBase player, DigitalCodeLock lock)
 	{
-		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(action_data.m_Target);
-		if (lock)
-			lock.DreamRemove(action_data.m_Player);
+		return !lock.HasPIN() || lock.DreamIsOwner(player);
+	}
+
+	override protected void Execute(PlayerBase player, DigitalCodeLock lock)
+	{
+		lock.DreamRemove(player);
 	}
 };
