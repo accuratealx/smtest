@@ -12,6 +12,11 @@ class DreamCodeLockActionBase : ActionInteractBase
 		m_ConditionTarget = new CCTCursor(3.0);
 	}
 
+	override bool IsLockTargetOnUse()
+	{
+		return false;
+	}
+
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		#ifndef NO_GUI
