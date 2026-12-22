@@ -25,6 +25,9 @@ class DreamCodeLockLimit
 	static bool Reached(PlayerBase player, string target)
 	{
 		int limit = DreamCodeLockRules.Settings.MaxLocksPerPlayer;
+		#ifdef DIAG
+		Print("DreamDigitalCodeLock: limit check " + target + ", limit " + limit.ToString());
+		#endif
 		if (limit <= 0 || !player || !player.GetIdentity())
 			return false;
 		#ifdef DIAG
