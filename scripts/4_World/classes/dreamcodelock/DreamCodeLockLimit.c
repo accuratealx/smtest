@@ -25,8 +25,12 @@ class DreamCodeLockLimit
 	static bool Reached(PlayerBase player)
 	{
 		int limit = DreamCodeLockRules.Settings.MaxLocksPerPlayer;
-		if (limit <= 0 || !player || !player.GetIdentity() || DreamCodeLockRules.IsAdmin(player))
+		if (limit <= 0 || !player || !player.GetIdentity())
 			return false;
+		#ifndef DIAG
+		if (DreamCodeLockRules.IsAdmin(player))
+			return false;
+		#endif
 		if (Count(player.GetIdentity().GetPlainId()) < limit)
 			return false;
 		NotificationSystem.SendNotificationToPlayerExtended(player, 5, "#DREAM_DIGITALCODELOCK_LIMIT");
