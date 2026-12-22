@@ -5,6 +5,7 @@ class DreamCodeLockRules
 	static const int RPC_ADMIN = 30351;
 	static const int RPC_DOOR_INFO = 30352;
 	static const int RPC_OPEN_DOOR_KEYPAD = 30353;
+	static const int RPC_DOOR_LOCK_SOUND = 30354;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";

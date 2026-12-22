@@ -50,6 +50,8 @@ modded class PlayerBase
 			DreamDoorLocks.OnInfo(ctx);
 		else if (rpc_type == DreamCodeLockRules.RPC_OPEN_DOOR_KEYPAD)
 			DreamDoorKeypad.OnOpen(this, ctx);
+		else if (rpc_type == DreamCodeLockRules.RPC_DOOR_LOCK_SOUND)
+			DreamDoorSound.OnPlayLock(ctx);
 		else if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE)
 			DreamDoorKeypad.OnResponse(ctx);
 		else
