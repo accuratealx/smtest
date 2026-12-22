@@ -17,10 +17,11 @@ modded class CodeLockComponent
 			return;
 		}
 		PlayerBase player = DreamCodeLockRules.Player(identity);
-		if (!GetGame().IsServer() || !DreamCodeLockRules.CanUse(player, lock) || !lock.HasEnergy())
+		if (!GetGame().IsServer())
 			return;
 		bool success;
-		if (DreamCodeLockRules.ValidCode(pin) && !HasBruteForceProtection())
+		// A rejected request still gets an answer, otherwise the keypad hangs.
+		if (DreamCodeLockRules.CanUse(player, lock) && lock.HasEnergy() && DreamCodeLockRules.ValidCode(pin) && !HasBruteForceProtection())
 		{
 			if (!HasPIN())
 			{

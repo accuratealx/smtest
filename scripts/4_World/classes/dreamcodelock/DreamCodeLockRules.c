@@ -98,19 +98,12 @@ class DreamCodeLockRules
 		return true;
 	}
 
+	//! The player who sent an RPC; same lookup as vanilla CodeLockComponent.
 	static PlayerBase Player(PlayerIdentity identity)
 	{
 		if (!identity)
 			return null;
-		array<Man> players = new array<Man>();
-		GetGame().GetPlayers(players);
-		foreach (Man man : players)
-		{
-			PlayerBase player = PlayerBase.Cast(man);
-			if (player && player.GetIdentity() == identity)
-				return player;
-		}
-		return null;
+		return PlayerBase.Cast(identity.GetPlayer());
 	}
 
 	static bool CanUse(PlayerBase player, DigitalCodeLock lock)

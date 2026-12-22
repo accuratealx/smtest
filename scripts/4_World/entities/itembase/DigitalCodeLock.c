@@ -234,7 +234,10 @@ modded class DigitalCodeLock
 		if (GetGame().IsServer() && DreamManaged())
 		{
 			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamAcceptRequest(sender, DreamCodeLockRules.ATTEMPT_INTERVAL_MS))
+			{
+				GetGame().RPCSingleParam(this, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(false), true, sender);
 				return;
+			}
 			if (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamAcceptRequest(sender, 100))
 				return;
 			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE)
