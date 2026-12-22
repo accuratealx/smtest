@@ -128,18 +128,6 @@ class DreamCodeLockRules
 		return vector.Distance(player.GetPosition(), host.ModelToWorld(nearest)) <= 3.0;
 	}
 
-	//! Opens the keypad menu for a lock on the client.
-	static void OpenKeypad(DigitalCodeLock lock)
-	{
-		#ifndef NO_GUI
-		if (GetGame().GetUIManager().GetMenu())
-			return;
-		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
-		if (menu)
-			menu.SetTargetLock(lock.GetCodeLockComponent());
-		#endif
-	}
-
 	static void Notify(PlayerBase player, string message)
 	{
 		if (player && player.GetIdentity())

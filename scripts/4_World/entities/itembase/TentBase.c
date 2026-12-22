@@ -7,6 +7,39 @@ modded class TentBase
 		return lock && lock.DreamManaged() && lock.IsLocked();
 	}
 
+	//! True when every entrance is closed; a lock only goes on a closed tent.
+	bool DreamEntrancesClosed()
+	{
+		for (int i = 0; i < m_ToggleAnimations.Count(); i++)
+		{
+			ToggleAnimations toggle = m_ToggleAnimations.GetKey(i);
+			if (DreamIsEntrance(toggle) && (m_OpeningMask & toggle.GetOpeningBit()) == 0)
+				return false;
+		}
+		return true;
+	}
+
+	//! Opens or closes all entrances; windows are left as they are.
+	void DreamSetEntrancesOpen(bool open)
+	{
+		for (int i = 0; i < m_ToggleAnimations.Count(); i++)
+		{
+			ToggleAnimations toggle = m_ToggleAnimations.GetKey(i);
+			string selection = toggle.GetToggleOff();
+			selection.ToLower();
+			bool closed = (m_OpeningMask & toggle.GetOpeningBit()) != 0;
+			if (DreamIsEntrance(toggle) && closed == open && CanToggleAnimations(selection))
+				ToggleAnimation(selection);
+		}
+	}
+
+	protected bool DreamIsEntrance(ToggleAnimations toggle)
+	{
+		string selection = toggle.GetToggleOff();
+		selection.ToLower();
+		return selection.Contains("entrance") || selection.Contains("door");
+	}
+
 	override void Pitch(bool update_navmesh, bool init = false)
 	{
 		super.Pitch(update_navmesh, init);
