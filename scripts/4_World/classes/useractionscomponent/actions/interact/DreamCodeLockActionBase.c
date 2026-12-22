@@ -19,7 +19,10 @@ class DreamCodeLockActionBase : ActionInteractBase
 			return false;
 		#endif
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);
-		return lock && lock.DreamManaged() && LockCondition(player, lock);
+		if (lock)
+			return lock.DreamManaged() && LockCondition(player, lock);
+		DreamDoorTarget door = DreamDoorTarget.From(target);
+		return door && door.Registered() && DoorCondition(player, door);
 	}
 
 	protected bool LockCondition(PlayerBase player, DigitalCodeLock lock)
@@ -27,12 +30,27 @@ class DreamCodeLockActionBase : ActionInteractBase
 		return false;
 	}
 
+	protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
+	{
+		return false;
+	}
+
 	override void OnExecuteServer(ActionData action_data)
 	{
+		PlayerBase player = action_data.m_Player;
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(action_data.m_Target);
-		if (DreamCodeLockRules.CanUse(action_data.m_Player, lock) && LockCondition(action_data.m_Player, lock))
-			Execute(action_data.m_Player, lock);
+		if (lock)
+		{
+			if (DreamCodeLockRules.CanUse(player, lock) && LockCondition(player, lock))
+				Execute(player, lock);
+			return;
+		}
+		DreamDoorTarget door = DreamDoorTarget.From(action_data.m_Target);
+		if (door && door.Registered() && door.InReach(player) && player.GetIdentity() && DoorCondition(player, door))
+			ExecuteDoor(player, door);
 	}
 
 	protected void Execute(PlayerBase player, DigitalCodeLock lock) {}
+
+	protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door) {}
 };

@@ -17,4 +17,18 @@ class DreamCodeLockOpenAction : DreamCodeLockActionBase
 		else
 			DreamCodeLockKeypad.Show(lock, player);
 	}
+
+	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
+	{
+		return door.HasCode() && door.IsLocked();
+	}
+
+	override protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door)
+	{
+		DreamDoorLock record = DreamDoorLocks.Get(door.Id);
+		if (record.Allowed(player))
+			DreamDoorHost.Open(door, record);
+		else
+			DreamDoorKeypad.Start(player, door, DreamDoorKeypad.OPEN);
+	}
 };

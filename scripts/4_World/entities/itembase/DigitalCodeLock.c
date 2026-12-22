@@ -21,6 +21,7 @@ modded class DigitalCodeLock
 	{
 		super.SetActions();
 		AddAction(DreamCodeLockAttachAction);
+		AddAction(DreamDoorLockAttachAction);
 	}
 
 	bool DreamOwner(PlayerBase player)
@@ -138,7 +139,7 @@ modded class DigitalCodeLock
 
 	void DreamRemove(PlayerBase player)
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || !DreamMaySetCode(player))
+		if (!DreamCodeLockRules.CanUse(player, this) || (!DreamMaySetCode(player) && !DreamCodeLockRules.IsAdmin(player)))
 			return;
 		EntityAI host = GetHierarchyParent();
 		SetLockState(false);

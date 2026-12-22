@@ -9,5 +9,6 @@ modded class ActionConstructor
 		actions.Insert(DreamCodeLockChangeCodeAction);
 		actions.Insert(DreamCodeLockRemoveAction);
 		actions.Insert(DreamCodeLockAttachAction);
+		actions.Insert(DreamDoorLockAttachAction);
 	}
 };
