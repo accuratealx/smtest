@@ -2,12 +2,12 @@ class DreamCodeLockLimit
 {
 	protected static ref array<DigitalCodeLock> s_Locks = new array<DigitalCodeLock>();
 
-	static void Track(DigitalCodeLock lock, bool owned)
+	static void Track(DigitalCodeLock lock, bool hasOwner)
 	{
 		int index = s_Locks.Find(lock);
-		if (owned && index < 0)
+		if (hasOwner && index < 0)
 			s_Locks.Insert(lock);
-		else if (!owned && index >= 0)
+		else if (!hasOwner && index >= 0)
 			s_Locks.Remove(index);
 	}
 
