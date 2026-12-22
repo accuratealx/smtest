@@ -34,7 +34,7 @@ modded class CodeLockComponent
 			return false;
 		if (!HasPIN())
 		{
-			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player))
+			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player, lock.GetHierarchyParent().GetType()))
 			{
 				lock.DreamDropAt(player);
 				return true;
