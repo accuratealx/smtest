@@ -2,8 +2,8 @@ class DreamCodeLockRules
 {
 	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
 	static const string SLOT = "Att_CodeLock";
-	// Server tells a client to open the keypad; far from vanilla ERPCs values.
-	static const int RPC_OPEN_KEYPAD = 1146244353;
+	// Server tells a client to open the keypad.
+	static const int RPC_OPEN_KEYPAD = 30350;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
