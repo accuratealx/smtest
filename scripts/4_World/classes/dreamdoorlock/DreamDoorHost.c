@@ -1,0 +1,65 @@
+class DreamDoorHost
+{
+	static bool CanAttach(DreamDoorTarget door)
+	{
+		Building host = door.Host;
+		if (door.Registered() || door.IsLocked() || host.CanUseConstruction() || Land_Underground_EntranceBase.Cast(host))
+			return false;
+		GameInventory inventory = host.GetInventory();
+		return !inventory || !inventory.HasAttachmentSlot(InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT));
+	}
+
+	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
+	{
+		string uid = player.GetIdentity().GetId();
+		int limit = DreamCodeLockRules.Settings.MaxDoorsPerPlayer;
+		if (limit > 0 && DreamDoorLocks.CountOwned(uid) >= limit && !DreamCodeLockRules.IsAdmin(player))
+		{
+			DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_DOOR_LIMIT");
+			return;
+		}
+		DreamDoorLock record = new DreamDoorLock();
+		record.Type = door.Host.GetType();
+		record.Position = door.Host.GetPosition();
+		record.Door = door.Door;
+		record.Owner = uid;
+		Battery9V battery = lock.GetBattery();
+		if (battery)
+			record.Battery = battery.GetCompEM().GetEnergy();
+		lock.DeleteSafe();
+		DreamDoorLocks.Set(record);
+		DreamDoorKeypad.Start(player, door, DreamDoorKeypad.SET_CODE);
+	}
+
+	static void Open(DreamDoorTarget door, DreamDoorLock record)
+	{
+		record.Locked = false;
+		DreamDoorLocks.Save();
+		if (door.IsLocked())
+			door.Host.UnlockDoor(door.Door);
+		door.Host.OpenDoor(door.Door);
+	}
+
+	static void Close(DreamDoorTarget door, DreamDoorLock record)
+	{
+		record.Locked = true;
+		DreamDoorLocks.Save();
+		door.Host.LockDoor(door.Door, true);
+	}
+
+	static void Remove(PlayerBase player, DreamDoorTarget door)
+	{
+		DreamDoorLock record = DreamDoorLocks.Get(door.Id);
+		if (!record)
+			return;
+		if (door.IsLocked())
+			door.Host.UnlockDoor(door.Door);
+		DreamDoorLocks.Remove(door.Id);
+		EntityAI lock = EntityAI.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
+		if (!lock || record.Battery < 0)
+			return;
+		Battery9V battery = Battery9V.Cast(lock.GetInventory().CreateAttachment("Battery9V"));
+		if (battery)
+			battery.GetCompEM().SetEnergy(record.Battery);
+	}
+};

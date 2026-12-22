@@ -15,4 +15,14 @@ class DreamCodeLockSetCodeAction : DreamCodeLockActionBase
 		if (lock.DreamMaySetCode(player))
 			DreamCodeLockKeypad.Show(lock, player);
 	}
+
+	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
+	{
+		return !door.HasCode() && door.IsOwner(player);
+	}
+
+	override protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door)
+	{
+		DreamDoorKeypad.Start(player, door, DreamDoorKeypad.SET_CODE);
+	}
 };

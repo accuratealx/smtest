@@ -2,9 +2,16 @@ class DreamCodeLockRules
 {
 	static const string SLOT = "Att_CodeLock";
 	static const int RPC_OPEN_KEYPAD = 30350;
+	static const int RPC_ADMIN = 30351;
+	static const int RPC_DOOR_INFO = 30352;
+	static const int RPC_OPEN_DOOR_KEYPAD = 30353;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
+	static const string SETTINGS_FILE = "$profile:Dream/DigitalCodeLock/Settings.json";
+	static const string DOORS_FILE = "$profile:Dream/DigitalCodeLock/Doors.json";
+	static ref DreamCodeLockSettings Settings = new DreamCodeLockSettings();
+	static bool ClientAdmin;
 	protected static bool s_DirectoriesReady;
 
 	static bool CreateDirectories()
@@ -19,6 +26,32 @@ class DreamCodeLockRules
 		}
 		s_DirectoriesReady = FileExist(LOCKS_DIRECTORY);
 		return s_DirectoriesReady;
+	}
+
+	static void LoadSettings()
+	{
+		CreateDirectories();
+		string error;
+		if (!FileExist(SETTINGS_FILE))
+		{
+			if (!JsonFileLoader<DreamCodeLockSettings>.SaveFile(SETTINGS_FILE, Settings, error))
+				ErrorEx("DreamDigitalCodeLock: settings could not be saved. " + error);
+			return;
+		}
+		DreamCodeLockSettings loaded;
+		if (!JsonFileLoader<DreamCodeLockSettings>.LoadFile(SETTINGS_FILE, loaded, error) || !loaded || !loaded.Admins)
+		{
+			ErrorEx("DreamDigitalCodeLock: invalid settings, defaults used. " + error);
+			return;
+		}
+		Settings = loaded;
+	}
+
+	static bool IsAdmin(PlayerBase player)
+	{
+		if (!GetGame().IsServer())
+			return ClientAdmin;
+		return player && player.GetIdentity() && Settings.Admins.Find(player.GetIdentity().GetPlainId()) >= 0;
 	}
 
 	static bool IsLockableTent(EntityAI host)

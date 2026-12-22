@@ -15,4 +15,14 @@ class DreamCodeLockCloseAction : DreamCodeLockActionBase
 	{
 		DreamCodeLockHost.Close(lock);
 	}
+
+	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
+	{
+		return door.HasCode() && !door.IsLocked() && !door.IsOpen();
+	}
+
+	override protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door)
+	{
+		DreamDoorHost.Close(door, DreamDoorLocks.Get(door.Id));
+	}
 };

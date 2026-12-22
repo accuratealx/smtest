@@ -14,4 +14,14 @@ class DreamCodeLockChangeCodeAction : DreamCodeLockActionBase
 	{
 		DreamCodeLockKeypad.StartCodeChange(lock, player);
 	}
+
+	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
+	{
+		return door.HasCode() && door.IsOwner(player);
+	}
+
+	override protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door)
+	{
+		DreamDoorKeypad.Start(player, door, DreamDoorKeypad.CHANGE_CODE);
+	}
 };
