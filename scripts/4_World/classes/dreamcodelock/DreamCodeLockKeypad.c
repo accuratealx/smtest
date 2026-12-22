@@ -1,6 +1,7 @@
 class DreamCodeLockKeypad
 {
 	static const int CODE_CHANGE_MS = 120000;
+	protected static const int ATTACH_KEYPAD_DELAY_MS = 500;
 	protected static ref map<string, ref Param2<DigitalCodeLock, int>> s_CodeChanges;
 	protected static DigitalCodeLock s_AttachingLock;
 
@@ -17,10 +18,22 @@ class DreamCodeLockKeypad
 		#ifndef NO_GUI
 		if (!lock || GetGame().GetUIManager().GetMenu())
 			return;
+		EnterMenu(lock.GetCodeLockComponent());
+		#endif
+	}
+
+	static void EnterMenu(CodeLockComponent target)
+	{
+		#ifndef NO_GUI
 		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
 		if (menu)
-			menu.SetTargetLock(lock.GetCodeLockComponent());
+			menu.SetTargetLock(target);
 		#endif
+	}
+
+	static void OpenNewLockLater(DigitalCodeLock lock)
+	{
+		GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamCodeLockKeypad.OpenNewLock, ATTACH_KEYPAD_DELAY_MS, false, lock);
 	}
 
 	static void OpenNewLock(DigitalCodeLock lock)

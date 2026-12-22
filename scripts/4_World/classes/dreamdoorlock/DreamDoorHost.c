@@ -1,12 +1,14 @@
 class DreamDoorHost
 {
+	protected static const string VEHICLE_HULL_NAMES[6] = {"wreck", "land_train_", "staticobj_train_", "land_ship_", "land_boat_", "patrolboat"};
+
 	static bool CanAttach(DreamDoorTarget door)
 	{
 		Building host = door.Host;
 		if (door.Registered() || door.IsLocked() || host.CanUseConstruction() || Land_Underground_EntranceBase.Cast(host) || IsVehicleHull(host))
 			return false;
 		GameInventory inventory = host.GetInventory();
-		return !inventory || !inventory.HasAttachmentSlot(InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT));
+		return !inventory || !inventory.HasAttachmentSlot(DreamCodeLockRules.SlotId());
 	}
 
 	// Most wrecks have no script class (scripts declare only a few), so the
@@ -15,9 +17,12 @@ class DreamDoorHost
 	{
 		string type = host.GetType();
 		type.ToLower();
-		if (type.Contains("wreck"))
-			return true;
-		return type.Contains("land_train_") || type.Contains("staticobj_train_") || type.Contains("land_ship_") || type.Contains("land_boat_") || type.Contains("patrolboat");
+		foreach (string name : VEHICLE_HULL_NAMES)
+		{
+			if (type.Contains(name))
+				return true;
+		}
+		return false;
 	}
 
 	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
@@ -45,8 +50,7 @@ class DreamDoorHost
 	{
 		record.Locked = false;
 		DreamDoorLocks.Save(record);
-		if (door.IsLocked())
-			door.Host.UnlockDoor(door.Door, false);
+		door.Unlock();
 		door.Host.OpenDoor(door.Door);
 	}
 
@@ -65,8 +69,7 @@ class DreamDoorHost
 		DreamDoorLock record = DreamDoorLocks.Get(door.Id);
 		if (!record)
 			return;
-		if (door.IsLocked())
-			door.Host.UnlockDoor(door.Door, false);
+		door.Unlock();
 		DreamDoorLocks.Remove(door.Id);
 		DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.REMOVE, door.Host);
 		DigitalCodeLock lock = DigitalCodeLock.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
