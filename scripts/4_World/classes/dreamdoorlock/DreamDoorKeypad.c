@@ -30,9 +30,12 @@ class DreamDoorKeypad
 		#ifndef NO_GUI
 		if (GetGame().GetUIManager().GetMenu())
 			return;
-		s_Target = new CodeLockComponent(player);
+		if (!s_Target || s_Target.GetParent() != player)
+			s_Target = new CodeLockComponent(player);
 		if (hasCode)
 			s_Target.SetLockCode("0000", false);
+		else
+			s_Target.ResetPIN(false);
 		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
 		if (menu)
 			menu.SetTargetLock(s_Target);
