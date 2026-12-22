@@ -1,6 +1,6 @@
 class DreamCodeLockResetAction : DreamCodeLockUseAction
 {
-	void DreamCodeLockResetAction() { m_Text = "#STR_DREAMCL_RESET"; }
+	void DreamCodeLockResetAction() { m_Text = "#DREAM_DIGITALCODELOCK_RESET"; }
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);

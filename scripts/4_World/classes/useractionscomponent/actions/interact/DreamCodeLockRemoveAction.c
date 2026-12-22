@@ -1,6 +1,6 @@
 class DreamCodeLockRemoveAction : DreamCodeLockResetAction
 {
-	void DreamCodeLockRemoveAction() { m_Text = "#STR_DREAMCL_REMOVE"; }
+	void DreamCodeLockRemoveAction() { m_Text = "#DREAM_DIGITALCODELOCK_REMOVE"; }
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);

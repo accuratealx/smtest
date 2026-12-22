@@ -1,6 +1,6 @@
 class DreamCodeLockLockAction : DreamCodeLockUseAction
 {
-	void DreamCodeLockLockAction() { m_Text = "#STR_DREAMCL_LOCK"; }
+	void DreamCodeLockLockAction() { m_Text = "#DREAM_DIGITALCODELOCK_LOCK"; }
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);

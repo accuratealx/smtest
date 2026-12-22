@@ -6,7 +6,7 @@ class DreamCodeLockUseAction : ActionInteractBase
 	{
 		m_CommandUID = DayZPlayerConstants.CMD_ACTIONMOD_ATTACHITEM;
 		m_StanceMask = DayZPlayerConstants.STANCEMASK_ERECT | DayZPlayerConstants.STANCEMASK_CROUCH;
-		m_Text = "#STR_DREAMCL_USE";
+		m_Text = "#DREAM_DIGITALCODELOCK_USE";
 	}
 
 	override void CreateConditionComponents()
