@@ -143,9 +143,12 @@ modded class DigitalCodeLock
 	{
 		if (!DreamCodeLockRules.CanUse(player, this) || !DreamMaySetCode(player)) // also requires readable access data
 			return;
+		EntityAI host = GetHierarchyParent();
 		SetLockState(false);
+		// Dropped through the host's inventory like vanilla UnlockOnServer; dropping it
+		// through the player's inventory left the lock in a state nobody could pick up.
 		m_DreamRemoving = true;
-		player.ServerDropEntity(this);
+		host.GetInventory().DropEntity(InventoryMode.SERVER, host, this);
 		m_DreamRemoving = false;
 	}
 
@@ -178,9 +181,10 @@ modded class DigitalCodeLock
 
 	override void OnWasDetached(EntityAI parent, int slot_id)
 	{
+		// Clients hid the tent inventory too, so they release it as well.
+		DreamReleaseInventory();
 		if (GetGame().IsServer() && !DigitalCodeLock_Bunker.Cast(this))
 		{
-			DreamReleaseInventory();
 			m_DreamAccess = new DreamCodeLockAccess();
 			DreamSyncOwner();
 			DreamSaveAccess();

@@ -33,6 +33,15 @@ modded class TentBase
 		}
 	}
 
+	//! Entrances of a locked tent belong to the lock actions; windows stay with vanilla while unlocked.
+	bool DreamToggleBlocked(string selection)
+	{
+		DigitalCodeLock lock = DreamCodeLockRules.Find(this);
+		if (!lock || !lock.DreamManaged())
+			return false;
+		return lock.IsLocked() || selection.Contains("entrance") || selection.Contains("door");
+	}
+
 	protected bool DreamIsEntrance(ToggleAnimations toggle)
 	{
 		string selection = toggle.GetToggleOff();
