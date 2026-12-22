@@ -41,6 +41,8 @@ modded class CodeLockComponent
 		{
 			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player))
 			{
+				// Logged before the drop, which detaches the lock from its tent or gate.
+				DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.LIMIT_REACHED, lock.GetHierarchyParent());
 				lock.DreamDropAt(player);
 				return true;
 			}

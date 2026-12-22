@@ -13,7 +13,10 @@ class DreamDoorHost
 	{
 		string uid = player.GetIdentity().GetPlainId();
 		if (DreamCodeLockLimit.Reached(player))
+		{
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.LIMIT_REACHED, door.Host);
 			return;
+		}
 		DreamDoorLock record = new DreamDoorLock();
 		record.Type = door.Host.GetType();
 		record.Position = door.Host.GetPosition();

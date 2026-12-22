@@ -7,6 +7,7 @@ class DreamCodeLockLog
 	static const string CHANGE_CODE = "сменил код";
 	static const string REMOVE = "снял замок";
 	static const string WRONG_CODE = "неверный код";
+	static const string LIMIT_REACHED = "превысил лимит";
 	protected static string s_Path;
 
 	// Fixes the file name at server start, so it survives midnight.
