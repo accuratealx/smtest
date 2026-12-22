@@ -7,9 +7,8 @@ class DreamCodeLockAccess
 
 class DreamCodeLockRules
 {
-	// Vanilla gate slot; config.cpp adds it to the tents below.
+	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
 	static const string SLOT = "Att_CodeLock";
-	static ref array<string> STORAGE_TYPES = {"MediumTent", "LargeTent", "CarTent", "PartyTent"};
 	// Guests remembered per lock; later ones have to enter the code each time.
 	static const int MAX_GUESTS = 100;
 	// Minimum pause between code attempts of one player, on top of vanilla brute-force protection.
@@ -35,21 +34,15 @@ class DreamCodeLockRules
 		return s_DirectoriesReady;
 	}
 
-	static bool IsStorage(EntityAI host)
+	//! True for a tent that config.cpp gave the code lock slot.
+	static bool IsLockableTent(EntityAI host)
 	{
-		if (!host)
-			return false;
-		foreach (string type : STORAGE_TYPES)
-		{
-			if (host.IsKindOf(type))
-				return true;
-		}
-		return false;
+		return TentBase.Cast(host) && host.GetInventory().HasAttachmentSlot(InventorySlots.GetSlotIdFromString(SLOT));
 	}
 
 	static bool CanAttach(EntityAI host)
 	{
-		if (!IsStorage(host) || host.GetHierarchyParent() || host.IsRuined() || Find(host))
+		if (!IsLockableTent(host) || host.GetHierarchyParent() || host.IsRuined() || Find(host))
 			return false;
 		if (host.FindAttachmentBySlotName("Att_ExpansionCodeLock"))
 			return false;
@@ -73,7 +66,7 @@ class DreamCodeLockRules
 		if (!target)
 			return null;
 		EntityAI host = EntityAI.Cast(target.GetObject());
-		if (!IsStorage(host) && !Fence.Cast(host) && !DigitalCodeLock.Cast(host))
+		if (!IsLockableTent(host) && !Fence.Cast(host) && !DigitalCodeLock.Cast(host))
 			host = EntityAI.Cast(target.GetParent());
 		return host;
 	}
