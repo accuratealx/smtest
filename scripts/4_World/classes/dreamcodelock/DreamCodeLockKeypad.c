@@ -23,6 +23,12 @@ class DreamCodeLockKeypad
 		#endif
 	}
 
+	static void OpenNewLock(DigitalCodeLock lock)
+	{
+		if (lock && lock.DreamManaged() && !lock.HasPIN() && lock.HasEnergy())
+			Open(lock);
+	}
+
 	static void StartCodeChange(DigitalCodeLock lock, PlayerBase player)
 	{
 		if (!s_CodeChanges)

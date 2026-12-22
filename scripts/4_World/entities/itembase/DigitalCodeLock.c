@@ -139,8 +139,12 @@ modded class DigitalCodeLock
 
 	void DreamRemove(PlayerBase player)
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || (!DreamMaySetCode(player) && !DreamCodeLockRules.IsAdmin(player)))
-			return;
+		if (DreamCodeLockRules.CanUse(player, this) && (DreamMaySetCode(player) || DreamCodeLockRules.IsAdmin(player)))
+			DreamDropAt(player);
+	}
+
+	void DreamDropAt(PlayerBase player)
+	{
 		EntityAI host = GetHierarchyParent();
 		InventoryLocation source = new InventoryLocation();
 		if (!host || !GetInventory().GetCurrentInventoryLocation(source))
@@ -208,13 +212,7 @@ modded class DigitalCodeLock
 	{
 		super.OnWasAttached(parent, slot_id);
 		if (DreamCodeLockKeypad.TakeAttach(this))
-			GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamOpenNewKeypad, 500);
-	}
-
-	protected void DreamOpenNewKeypad()
-	{
-		if (DreamManaged() && !HasPIN() && HasEnergy())
-			DreamCodeLockKeypad.Open(this);
+			GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamCodeLockKeypad.OpenNewLock, 500, false, this);
 	}
 
 	override void OnStoreSave(ParamsWriteContext ctx)
