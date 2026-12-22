@@ -13,7 +13,10 @@ class DreamCodeLockOpenAction : DreamCodeLockActionBase
 	override protected void Execute(PlayerBase player, DigitalCodeLock lock)
 	{
 		if (lock.DreamAllowed(player))
+		{
 			DreamCodeLockHost.Open(lock);
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.OPEN, lock.GetHierarchyParent());
+		}
 		else
 			DreamCodeLockKeypad.Show(lock, player);
 	}
@@ -27,7 +30,10 @@ class DreamCodeLockOpenAction : DreamCodeLockActionBase
 	{
 		DreamDoorLock record = DreamDoorLocks.Get(door.Id);
 		if (record.Allowed(player))
+		{
 			DreamDoorHost.Open(door, record);
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.OPEN, door.Host);
+		}
 		else
 			DreamDoorKeypad.Start(player, door, DreamDoorKeypad.OPEN);
 	}

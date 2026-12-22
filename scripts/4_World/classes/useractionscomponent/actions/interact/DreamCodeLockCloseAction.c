@@ -14,6 +14,7 @@ class DreamCodeLockCloseAction : DreamCodeLockActionBase
 	override protected void Execute(PlayerBase player, DigitalCodeLock lock)
 	{
 		DreamCodeLockHost.Close(lock);
+		DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.CLOSE, lock.GetHierarchyParent());
 	}
 
 	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)
@@ -24,5 +25,6 @@ class DreamCodeLockCloseAction : DreamCodeLockActionBase
 	override protected void ExecuteDoor(PlayerBase player, DreamDoorTarget door)
 	{
 		DreamDoorHost.Close(door, DreamDoorLocks.Get(door.Id));
+		DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.CLOSE, door.Host);
 	}
 };

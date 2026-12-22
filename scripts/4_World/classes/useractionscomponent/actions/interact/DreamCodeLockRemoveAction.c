@@ -12,7 +12,10 @@ class DreamCodeLockRemoveAction : DreamCodeLockActionBase
 
 	override protected void Execute(PlayerBase player, DigitalCodeLock lock)
 	{
+		EntityAI host = lock.GetHierarchyParent();
 		lock.DreamRemove(player);
+		if (lock.GetHierarchyParent() != host)
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.REMOVE, host);
 	}
 
 	override protected bool DoorCondition(PlayerBase player, DreamDoorTarget door)

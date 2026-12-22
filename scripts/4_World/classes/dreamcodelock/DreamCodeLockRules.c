@@ -11,6 +11,7 @@ class DreamCodeLockRules
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
 	static const string SETTINGS_FILE = "$profile:Dream/DigitalCodeLock/Settings.json";
 	static const string DOORS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Doors";
+	static const string LOGS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Logs";
 	static ref DreamCodeLockSettings Settings = new DreamCodeLockSettings();
 	static bool ClientAdmin;
 	protected static bool s_DirectoriesReady;
@@ -19,7 +20,7 @@ class DreamCodeLockRules
 	{
 		if (s_DirectoriesReady || !GetGame().IsServer())
 			return s_DirectoriesReady;
-		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY, DOORS_DIRECTORY};
+		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY, DOORS_DIRECTORY, LOGS_DIRECTORY};
 		foreach (string directory : directories)
 		{
 			if (!FileExist(directory))

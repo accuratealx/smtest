@@ -4,6 +4,7 @@ modded class MissionServer
 	{
 		super.OnInit();
 		DreamCodeLockRules.CreateDirectories();
+		DreamCodeLockLog.Start();
 		DreamCodeLockRules.LoadSettings();
 	}
 
