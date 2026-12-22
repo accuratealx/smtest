@@ -155,6 +155,13 @@ modded class DigitalCodeLock
 		m_DreamRemoving = false;
 	}
 
+	override void StartItemSoundServer(int id, int slotId)
+	{
+		if ((id == SoundConstants.ITEM_DIGITAL_LOCK_LOCK || id == SoundConstants.ITEM_DIGITAL_LOCK_UNLOCK) && DreamManaged())
+			return;
+		super.StartItemSoundServer(id, slotId);
+	}
+
 	override bool HasValidParent()
 	{
 		if (!DigitalCodeLock_Bunker.Cast(this) && DreamCodeLockRules.IsLockableTent(GetHierarchyParent()))
