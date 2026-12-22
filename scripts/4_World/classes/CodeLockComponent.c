@@ -29,7 +29,7 @@ modded class CodeLockComponent
 	protected bool DreamCheckCode(DigitalCodeLock lock, PlayerBase player, string pin)
 	{
 		if (HasPIN() && DreamCodeLockKeypad.TakeCodeChange(lock, player))
-			return DreamChangeCode(lock, player, pin);
+			return DreamChangeCode(lock, pin);
 		if (HasBruteForceProtection())
 			return false;
 		if (!HasPIN())
@@ -50,7 +50,7 @@ modded class CodeLockComponent
 		return true;
 	}
 
-	protected bool DreamChangeCode(DigitalCodeLock lock, PlayerBase player, string pin)
+	protected bool DreamChangeCode(DigitalCodeLock lock, string pin)
 	{
 		bool locked = IsLocked();
 		if (!SetLockCode(pin))
@@ -58,7 +58,6 @@ modded class CodeLockComponent
 		if (!locked)
 			SetLockState(false);
 		lock.DreamClearGuests();
-		DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_CODE_CHANGED");
 		return true;
 	}
 };

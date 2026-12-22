@@ -14,10 +14,7 @@ class DreamDoorHost
 		string uid = player.GetIdentity().GetPlainId();
 		int limit = DreamCodeLockRules.Settings.MaxDoorsPerPlayer;
 		if (limit > 0 && DreamDoorLocks.CountOwned(uid) >= limit && !DreamCodeLockRules.IsAdmin(player))
-		{
-			DreamCodeLockRules.Notify(player, "#DREAM_DIGITALCODELOCK_DOOR_LIMIT");
 			return;
-		}
 		DreamDoorLock record = new DreamDoorLock();
 		record.Type = door.Host.GetType();
 		record.Position = door.Host.GetPosition();
