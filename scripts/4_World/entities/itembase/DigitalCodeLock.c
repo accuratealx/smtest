@@ -26,14 +26,14 @@ modded class DigitalCodeLock
 
 	bool DreamOwner(PlayerBase player)
 	{
-		return player && player.GetIdentity() && m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetId();
+		return player && player.GetIdentity() && m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetPlainId();
 	}
 
 	bool DreamIsOwner(PlayerBase player)
 	{
 		if (GetGame().IsServer())
 			return DreamOwner(player);
-		return m_DreamOwnerHash != 0 && player && player.GetIdentity() && player.GetIdentity().GetId().Hash() == m_DreamOwnerHash;
+		return m_DreamOwnerHash != 0 && player && player.GetIdentity() && player.GetIdentity().GetPlainId().Hash() == m_DreamOwnerHash;
 	}
 
 	protected void DreamSyncOwner()
@@ -48,7 +48,7 @@ modded class DigitalCodeLock
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
 			return false;
-		return DreamOwner(player) || m_DreamAccess.Guests.Contains(player.GetIdentity().GetId());
+		return DreamOwner(player) || m_DreamAccess.Guests.Contains(player.GetIdentity().GetPlainId());
 	}
 
 	bool DreamMaySetCode(PlayerBase player)
@@ -94,7 +94,7 @@ modded class DigitalCodeLock
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
 			return;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		if (m_DreamAccess.Owner == "")
 			m_DreamAccess.Owner = uid;
 		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamOwner(player))

@@ -27,7 +27,7 @@ class DreamCodeLockKeypad
 	{
 		if (!s_CodeChanges)
 			s_CodeChanges = new map<string, ref Param2<DigitalCodeLock, int>>();
-		s_CodeChanges.Set(player.GetIdentity().GetId(), new Param2<DigitalCodeLock, int>(lock, GetGame().GetTime() + CODE_CHANGE_MS));
+		s_CodeChanges.Set(player.GetIdentity().GetPlainId(), new Param2<DigitalCodeLock, int>(lock, GetGame().GetTime() + CODE_CHANGE_MS));
 		Show(lock, player);
 	}
 
@@ -35,7 +35,7 @@ class DreamCodeLockKeypad
 	{
 		if (!s_CodeChanges || !player || !player.GetIdentity())
 			return false;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		Param2<DigitalCodeLock, int> change;
 		if (!s_CodeChanges.Find(uid, change))
 			return false;

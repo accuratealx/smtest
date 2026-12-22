@@ -11,7 +11,7 @@ class DreamDoorHost
 
 	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
 	{
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		int limit = DreamCodeLockRules.Settings.MaxDoorsPerPlayer;
 		if (limit > 0 && DreamDoorLocks.CountOwned(uid) >= limit && !DreamCodeLockRules.IsAdmin(player))
 		{
