@@ -1,5 +1,6 @@
-modded class ItemBase
+modded class TentBase
 {
+	//! True while a code lock of this mod on the tent is locked.
 	bool DreamStorageLocked()
 	{
 		if (!DreamCodeLockRules.IsStorage(this))
@@ -8,48 +9,6 @@ modded class ItemBase
 		return lock && lock.DreamManaged() && lock.IsLocked();
 	}
 
-	override bool CanDisplayCargo()
-	{
-		return !DreamStorageLocked() && super.CanDisplayCargo();
-	}
-
-	override bool CanReceiveItemIntoCargo(EntityAI item)
-	{
-		return !DreamStorageLocked() && super.CanReceiveItemIntoCargo(item);
-	}
-
-	override bool CanReleaseCargo(EntityAI cargo)
-	{
-		return !DreamStorageLocked() && super.CanReleaseCargo(cargo);
-	}
-
-	override bool CanPutIntoHands(EntityAI parent)
-	{
-		return !(DreamCodeLockRules.IsStorage(this) && DreamCodeLockRules.Find(this)) && super.CanPutIntoHands(parent);
-	}
-
-	override bool CanPutInCargo(EntityAI parent)
-	{
-		return !(DreamCodeLockRules.IsStorage(this) && DreamCodeLockRules.Find(this)) && super.CanPutInCargo(parent);
-	}
-
-	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
-	{
-		if (DreamCodeLockRules.Find(this) && (attachment.IsKindOf("ExpansionCodeLock") || attachment.IsKindOf("CombinationLock")))
-			return false;
-		if (DigitalCodeLock.Cast(attachment) && slotId == InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT))
-			return DreamCodeLockRules.CanAttach(this) && super.CanReceiveAttachment(attachment, slotId);
-		return !DreamStorageLocked() && super.CanReceiveAttachment(attachment, slotId);
-	}
-
-	override bool CanReleaseAttachment(EntityAI attachment)
-	{
-		return !DreamStorageLocked() && super.CanReleaseAttachment(attachment);
-	}
-};
-
-modded class TentBase
-{
 #ifdef EXPANSIONMODBASEBUILDING
 	// Expansion's tent UI asks this directly instead of the normal cargo check.
 	override bool ExpansionIsLocked()
@@ -69,6 +28,31 @@ modded class TentBase
 	override bool CanDisplayCargo()
 	{
 		return !DreamStorageLocked() && super.CanDisplayCargo();
+	}
+
+	override bool CanReceiveItemIntoCargo(EntityAI item)
+	{
+		return !DreamStorageLocked() && super.CanReceiveItemIntoCargo(item);
+	}
+
+	override bool CanReleaseCargo(EntityAI cargo)
+	{
+		return !DreamStorageLocked() && super.CanReleaseCargo(cargo);
+	}
+
+	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
+	{
+		// Expansion adds its own code lock slot to tents; one lock per tent.
+		if (attachment.IsKindOf("ExpansionCodeLock") && DreamCodeLockRules.Find(this))
+			return false;
+		if (DigitalCodeLock.Cast(attachment) && slotId == InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT))
+			return DreamCodeLockRules.CanAttach(this) && super.CanReceiveAttachment(attachment, slotId);
+		return !DreamStorageLocked() && super.CanReceiveAttachment(attachment, slotId);
+	}
+
+	override bool CanReleaseAttachment(EntityAI attachment)
+	{
+		return !DreamStorageLocked() && super.CanReleaseAttachment(attachment);
 	}
 };
 
