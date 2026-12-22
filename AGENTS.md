@@ -13,7 +13,8 @@ Read this first; it is short on purpose. Details live in `docs/` and are linked.
 | `docs/ARCHITECTURE.md` | how the parts fit together; read before structural changes |
 | `docs/STATUS.md` | where the work stands: TL;DR, next steps, risks |
 | `docs/decisions/` | ADRs: why things are the way they are |
-| `scripts/check-layout.sh` | file size and folder map checks (part of the gate) |
+| `scripts/` | mod code: `.c` files only, no comments |
+| `tools/check.sh` | the gate: brace balance and leftover old prefix |
 
 <!-- Agents: add one row per top-level folder as the project grows. -->
 
@@ -23,7 +24,7 @@ Read this first; it is short on purpose. Details live in `docs/` and are linked.
 
 | Command | Does |
 |---------|------|
-| `scripts/check-layout.sh` | file sizes and folder maps |
+| `make check` | the gate (`tools/check.sh`); does not compile Enforce |
 
 ## Working environment
 
@@ -40,15 +41,13 @@ Read this first; it is short on purpose. Details live in `docs/` and are linked.
 Every line an agent reads costs. Structure the project so that the next agent
 finds what it needs by reading little:
 
-- **Search, then read narrowly.** `rg`, symbol search, a folder's map, then
+- **Search, then read narrowly.** `rg`, symbol search, then
   the one file, then only the lines you need. Never read a whole large file
   or a lock file. Lock files and build output are listed in `.ignore`.
-- **Short files.** Code and scripts stay under 250 lines, docs under 200
-  (`scripts/check-layout.sh`). When a file grows, split it by responsibility,
+- **Short files.** Code and scripts stay under 250 lines, docs under 200. When a file grows, split it by responsibility,
   never by "part 1 / part 2".
-- **Folder maps.** A folder with 8 or more source files has a `README.md`
-  (Go: `doc.go`) listing each file in one line. Update it in the same change.
-  Large folders become a hierarchy: subfolders, each with its own map.
+- **Only code in `scripts/`.** No README, folder maps or any other non-code
+  files there; tooling lives in `tools/`, docs in `docs/`.
 - **Docs as a tree.** This file is the root (keep it under 150 lines) →
   `docs/ARCHITECTURE.md` → `docs/<topic>.md` → `docs/decisions/`. Every doc
   opens with a 1–3 line summary, so reading the head is enough to skip it.
@@ -66,11 +65,12 @@ finds what it needs by reading little:
 - **Small functions** (about 40 lines at most), shallow nesting, early returns.
 - **Names say what things are;** no abbreviations, no `utils`/`helpers`
   dumping grounds.
-- **Comments say why,** not what. Every exported unit gets a one-line doc comment.
+- **No comments in `scripts/`,** neither `//` nor `/* */`, doc comments
+  included; names carry the meaning, reasons go in the PR or `docs/`.
 - **Errors are handled or returned,** never swallowed. Validate input at the
   edges; trust it inside.
 - **Formatter, linter and type checker** run in the gate; fix warnings, do not
-  silence them without a comment saying why.
+  silence them without saying why in the PR.
 - **Tests** sit next to the code they test, cover behaviour (not internals),
   are deterministic and never call real external services.
 - **Dependencies are rare:** prefer the standard library; a new dependency
@@ -134,7 +134,7 @@ a host). From the first runnable code on:
 1. The behaviour is demonstrated by a test (a bug fix's test fails without the
    fix: run it once on the old code), or a manual check where tests cannot reach.
 2. The gate passes.
-3. Docs are current: folder maps, `docs/ARCHITECTURE.md` for structural
+3. Docs are current: `docs/ARCHITECTURE.md` for structural
    changes, an ADR for non-obvious decisions.
 4. The issue's "Done when" holds and the PR says `Closes #N`;
    `docs/STATUS.md` is updated; the PR is merged with green checks.

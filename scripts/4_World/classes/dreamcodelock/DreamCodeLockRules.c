@@ -6,7 +6,6 @@ class DreamCodeLockRules
 	static const string TEMPORARY_EXTENSION = ".tmp";
 	static const int MIN_CODE_LENGTH = 4;
 	static const int MAX_CODE_LENGTH = 6;
-	// How far lock actions work on tents, gates and their locks.
 	static const float REACH = 3.0;
 	protected static const float PLAYER_EYE_HEIGHT = 1.5;
 	protected static const float HOST_AIM_HEIGHT = 0.5;
@@ -39,7 +38,6 @@ class DreamCodeLockRules
 		return s_DirectoriesReady;
 	}
 
-	// Replaces path with the written temporary file, which is removed either way.
 	static bool CommitFile(string temporary, string path, bool written)
 	{
 		bool saved;

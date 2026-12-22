@@ -171,7 +171,6 @@ class DreamDoorLocks
 		Broadcast(key, null);
 	}
 
-	// RPC_DOOR_INFO: int count, then count times: string key, bool locked, int ownerHash, bool hasCode.
 	protected static void Broadcast(string key, DreamDoorLock door)
 	{
 		ScriptRPC rpc = new ScriptRPC();

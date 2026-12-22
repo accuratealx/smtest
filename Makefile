@@ -1,4 +1,4 @@
 check:
-	sh scripts/check.sh
+	sh tools/check.sh
 
 .PHONY: check

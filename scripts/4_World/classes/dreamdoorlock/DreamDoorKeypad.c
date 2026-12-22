@@ -4,7 +4,6 @@ class DreamDoorKeypad
 	static const int OPEN = 1;
 	static const int CHANGE_CODE = 2;
 	static const int SESSION_MS = 120000;
-	// The client menu only needs to know that a code exists, not the code itself.
 	protected static const string PLACEHOLDER_CODE = "0000";
 	protected static ref map<string, ref Param3<string, int, int>> s_Sessions = new map<string, ref Param3<string, int, int>>();
 	protected static ref CodeLockComponent s_Target;

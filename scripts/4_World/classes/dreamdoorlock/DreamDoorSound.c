@@ -1,10 +1,8 @@
-// A door has no lock item to play item sounds on, so clients play the sound at the door.
 class DreamDoorSound
 {
 	static const string LOCK_SOUND_SET = "digitalLock_mechanism_Lock_SoundSet";
 	static const float RANGE = 50.0;
 
-	// Server side: makes every player near the door hear the lock close.
 	static void PlayLock(DreamDoorTarget door)
 	{
 		vector position = door.Host.GetDoorSoundPos(door.Door);

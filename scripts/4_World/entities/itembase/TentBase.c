@@ -27,7 +27,6 @@ modded class TentBase
 		return lock.IsLocked() || DreamIsEntranceSelection(selection);
 	}
 
-	// The part is a tent proxy; its component names are the toggle selections, open or closed.
 	bool DreamIsEntrancePart(Object part, int componentIndex)
 	{
 		if (!part || componentIndex < 0)

@@ -11,8 +11,6 @@ class DreamDoorHost
 		return !inventory || !inventory.HasAttachmentSlot(DreamCodeLockRules.SlotId());
 	}
 
-	// Most wrecks have no script class (scripts declare only a few), so the
-	// config class name is the one thing they share. Only new locks are refused.
 	private static bool IsVehicleHull(Building host)
 	{
 		string type = host.GetType();

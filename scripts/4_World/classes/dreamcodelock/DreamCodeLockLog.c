@@ -1,5 +1,3 @@
-// Server journal of lock actions, one file per server start.
-// New and wrong codes are written in plain text, to this file only.
 class DreamCodeLockLog
 {
 	static const string SET_CODE = "установил код";
@@ -11,7 +9,6 @@ class DreamCodeLockLog
 	static const string LIMIT_REACHED = "превысил лимит";
 	protected static string s_Path;
 
-	// Fixes the file name at server start, so it survives midnight.
 	static void Start()
 	{
 		if (s_Path != "" || !GetGame().IsServer())
@@ -19,7 +16,6 @@ class DreamCodeLockLog
 		s_Path = DreamCodeLockRules.LOGS_DIRECTORY + "/" + DateText() + "_" + TimeText("-") + ".log";
 	}
 
-	// Records an action on a tent or gate lock.
 	static void AddForLock(PlayerBase player, string action, EntityAI host, string code = "")
 	{
 		if (!host)
@@ -30,7 +26,6 @@ class DreamCodeLockLog
 			Add(player, action, "забор", host, code);
 	}
 
-	// Records an action on a building door lock.
 	static void AddForDoor(PlayerBase player, string action, Building host, string code = "")
 	{
 		Add(player, action, "дверь", host, code);
@@ -71,7 +66,6 @@ class DreamCodeLockLog
 		return hour.ToStringLen(2) + separator + minute.ToStringLen(2) + separator + second.ToStringLen(2);
 	}
 
-	// One decimal place, which float.ToString() does not guarantee.
 	protected static string Coordinate(float value)
 	{
 		int tenths = Math.Round(value * 10);

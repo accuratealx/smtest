@@ -91,7 +91,7 @@ modded class DigitalCodeLock
 		if (loaded.CodeTag == DreamCodeLockAccess.Tag(GetLockPIN()))
 			m_DreamAccess = loaded;
 		else
-			m_DreamAccess.MarkUnsaved(); // The next save overwrites the stale file.
+			m_DreamAccess.MarkUnsaved();
 		DreamSyncOwner();
 	}
 

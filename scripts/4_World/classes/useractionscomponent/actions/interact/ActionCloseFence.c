@@ -1,4 +1,3 @@
-// Closing a gate with the vanilla action locks its code lock, so it is journalled too.
 modded class ActionCloseFence
 {
 	override void OnStartServer(ActionData action_data)

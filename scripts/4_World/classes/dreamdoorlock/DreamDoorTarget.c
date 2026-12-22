@@ -1,6 +1,5 @@
 class DreamDoorTarget
 {
-	// Distances to the door; the wide one is for doors without a sound position.
 	static const float REACH = 4.0;
 	static const float REACH_FROM_BUILDING = 50.0;
 
