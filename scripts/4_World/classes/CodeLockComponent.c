@@ -29,13 +29,20 @@ modded class CodeLockComponent
 	protected bool DreamCheckCode(DigitalCodeLock lock, PlayerBase player, string pin)
 	{
 		if (HasPIN() && DreamCodeLockKeypad.TakeCodeChange(lock, player))
-			return DreamChangeCode(lock, pin);
+		{
+			if (!DreamChangeCode(lock, pin))
+				return false;
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.CHANGE_CODE, lock.GetHierarchyParent());
+			return true;
+		}
 		if (HasBruteForceProtection())
 			return false;
 		if (!HasPIN())
 		{
-			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player, lock.GetHierarchyParent().GetType()))
+			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player))
 			{
+				// Logged before the drop, which detaches the lock from its tent or gate.
+				DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.LIMIT_REACHED, lock.GetHierarchyParent());
 				lock.DreamDropAt(player);
 				return true;
 			}
@@ -43,15 +50,18 @@ modded class CodeLockComponent
 				return false;
 			lock.DreamRemember(player);
 			DreamCodeLockHost.Close(lock);
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.SET_CODE, lock.GetHierarchyParent());
 			return true;
 		}
 		if (pin != GetLockPIN())
 		{
 			HandleBruteForceProtectionServer();
+			DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.WRONG_CODE, lock.GetHierarchyParent());
 			return false;
 		}
 		lock.DreamRemember(player);
 		DreamCodeLockHost.Open(lock);
+		DreamCodeLockLog.AddForLock(player, DreamCodeLockLog.OPEN, lock.GetHierarchyParent());
 		return true;
 	}
 

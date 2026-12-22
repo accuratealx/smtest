@@ -88,10 +88,14 @@ class DreamDoorKeypad
 		if (mode == OPEN)
 		{
 			if (pin != record.Code)
+			{
+				DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.WRONG_CODE, host);
 				return false;
+			}
 			if (uid != record.Owner)
 				record.Guests.Set(uid, 1);
 			DreamDoorHost.Open(door, record);
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.OPEN, host);
 			return true;
 		}
 		if (uid != record.Owner || (mode == SET_CODE) != (record.Code == ""))
@@ -102,7 +106,12 @@ class DreamDoorKeypad
 			DreamDoorHost.Close(door, record);
 		DreamDoorLocks.Set(record);
 		if (mode == SET_CODE)
+		{
 			DreamDoorSound.PlayLock(door);
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.SET_CODE, host);
+		}
+		else
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.CHANGE_CODE, host);
 		return true;
 	}
 };

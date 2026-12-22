@@ -12,8 +12,11 @@ class DreamDoorHost
 	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
 	{
 		string uid = player.GetIdentity().GetPlainId();
-		if (DreamCodeLockLimit.Reached(player, "door " + door.Id))
+		if (DreamCodeLockLimit.Reached(player))
+		{
+			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.LIMIT_REACHED, door.Host);
 			return;
+		}
 		DreamDoorLock record = new DreamDoorLock();
 		record.Type = door.Host.GetType();
 		record.Position = door.Host.GetPosition();
@@ -54,6 +57,7 @@ class DreamDoorHost
 		if (door.IsLocked())
 			door.Host.UnlockDoor(door.Door, false);
 		DreamDoorLocks.Remove(door.Id);
+		DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.REMOVE, door.Host);
 		DigitalCodeLock lock = DigitalCodeLock.Cast(GetGame().CreateObjectEx("DigitalCodeLock", player.GetPosition(), ECE_PLACE_ON_SURFACE));
 		if (!lock)
 			return;
