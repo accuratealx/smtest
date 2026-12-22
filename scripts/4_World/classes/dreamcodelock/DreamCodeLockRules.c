@@ -1,10 +1,3 @@
-class DreamCodeLockAccess
-{
-	string Owner;
-	int CodeTag;
-	ref array<string> Guests = new array<string>();
-};
-
 class DreamCodeLockRules
 {
 	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
@@ -18,19 +11,19 @@ class DreamCodeLockRules
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
 	protected static bool s_DirectoriesReady;
 
-	//! Creates the profile folders for lock data and logs on the server.
+	//! Creates the profile folders for lock data on the server.
 	static bool CreateDirectories()
 	{
 		if (s_DirectoriesReady || !GetGame().IsServer())
 			return s_DirectoriesReady;
 		// MakeDirectory creates one level at a time.
-		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY, DreamCodeLockLog.DIRECTORY};
+		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY};
 		foreach (string directory : directories)
 		{
 			if (!FileExist(directory))
 				MakeDirectory(directory);
 		}
-		s_DirectoriesReady = FileExist(LOCKS_DIRECTORY) && FileExist(DreamCodeLockLog.DIRECTORY);
+		s_DirectoriesReady = FileExist(LOCKS_DIRECTORY);
 		return s_DirectoriesReady;
 	}
 
@@ -43,8 +36,6 @@ class DreamCodeLockRules
 	static bool CanAttach(EntityAI host)
 	{
 		if (!IsLockableTent(host) || host.GetHierarchyParent() || host.IsRuined() || Find(host))
-			return false;
-		if (host.FindAttachmentBySlotName("Att_ExpansionCodeLock"))
 			return false;
 		TentBase tent = TentBase.Cast(host);
 		return !tent || tent.GetState() == TentBase.PITCHED;
@@ -146,11 +137,5 @@ class DreamCodeLockRules
 	{
 		if (player && player.GetIdentity())
 			player.RPCSingleParam(ERPCs.RPC_USER_ACTION_MESSAGE, new Param1<string>(message), true, player.GetIdentity());
-	}
-
-	static void Log(string message, PlayerBase player, DigitalCodeLock lock)
-	{
-		if (player && player.GetIdentity())
-			DreamCodeLockLog.Info(message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
 	}
 };
