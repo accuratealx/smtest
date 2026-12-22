@@ -3,7 +3,6 @@ class DreamCodeLockLog
 {
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock/Logs";
 	static const string PREFIX = "[Dream Code Lock] ";
-	protected static bool s_DirectoryReady;
 
 	//! Records an event in the daily log file.
 	static void Info(string message)
@@ -22,17 +21,7 @@ class DreamCodeLockLog
 	{
 		if (!GetGame().IsServer())
 			return;
-		if (!s_DirectoryReady)
-		{
-			// MakeDirectory creates one level at a time.
-			if (!FileExist(DreamCodeLockRules.ROOT_DIRECTORY))
-				MakeDirectory(DreamCodeLockRules.ROOT_DIRECTORY);
-			if (!FileExist(DreamCodeLockRules.DIRECTORY))
-				MakeDirectory(DreamCodeLockRules.DIRECTORY);
-			if (!FileExist(DIRECTORY))
-				MakeDirectory(DIRECTORY);
-			s_DirectoryReady = FileExist(DIRECTORY);
-		}
+		DreamCodeLockRules.CreateDirectories();
 
 		int year, month, day, hour, minute, second;
 		GetYearMonthDay(year, month, day);

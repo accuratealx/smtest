@@ -195,16 +195,6 @@ modded class PlayerBase
 		AddAction(DreamCodeLockClearGuestsAction, InputActionMap);
 		AddAction(DreamCodeLockRemoveAction, InputActionMap);
 	}
-	override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
-	{
-		super.OnRPC(sender, rpc_type, ctx);
-		if (rpc_type == DreamCodeLockRules.CONFIG_RPC && !GetGame().IsServer())
-		{
-			array<string> types;
-			if (ctx.Read(types) && types)
-				DreamCodeLockRules.Config.StorageTypes = types;
-		}
-	}
 };
 
 modded class ActionInteractCodeLockItem

@@ -72,20 +72,6 @@ modded class TentBase
 	}
 };
 
-modded class Barrel_ColorBase
-{
-	override bool CanReleaseCargo(EntityAI cargo)
-	{
-		return !DreamStorageLocked() && super.CanReleaseCargo(cargo);
-	}
-
-	override void Open()
-	{
-		if (!DreamStorageLocked())
-			super.Open();
-	}
-};
-
 modded class ActionToggleTentOpen
 {
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
@@ -110,7 +96,7 @@ modded class Fence
 	override void CloseFence()
 	{
 		super.CloseFence();
-		if (!GetGame().IsServer() || !DreamCodeLockRules.Config.AutoLockGates)
+		if (!GetGame().IsServer())
 			return;
 		DigitalCodeLock lock = GetCodeLock();
 		if (lock && lock.DreamManaged() && lock.HasPIN() && lock.HasEnergy())

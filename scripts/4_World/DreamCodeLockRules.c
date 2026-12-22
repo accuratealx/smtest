@@ -1,21 +1,3 @@
-class DreamCodeLockConfig
-{
-	bool RememberAccess = true;
-	bool AutoLockGates = true;
-	bool LogAccess = true;
-	int MaxGuests = 100;
-	int AttemptIntervalMs = 1500;
-	ref array<string> StorageTypes = {"MediumTent", "LargeTent", "CarTent", "PartyTent", "WoodenCrate", "SeaChest", "Barrel_ColorBase"};
-
-	void Validate()
-	{
-		MaxGuests = Math.Clamp(MaxGuests, 0, 500);
-		AttemptIntervalMs = Math.Clamp(AttemptIntervalMs, 500, 10000);
-		if (!StorageTypes)
-			StorageTypes = new array<string>();
-	}
-};
-
 class DreamCodeLockAccess
 {
 	string Owner;
@@ -25,54 +7,39 @@ class DreamCodeLockAccess
 
 class DreamCodeLockRules
 {
-	static const int CONFIG_RPC = 9042410;
-	// Vanilla gate slot; config.cpp adds it to the supported storages.
+	// Vanilla gate slot; config.cpp adds it to the tents below.
 	static const string SLOT = "Att_CodeLock";
+	static ref array<string> STORAGE_TYPES = {"MediumTent", "LargeTent", "CarTent", "PartyTent"};
+	// Guests remembered per lock; later ones have to enter the code each time.
+	static const int MAX_GUESTS = 100;
+	// Minimum pause between code attempts of one player, on top of vanilla brute-force protection.
+	static const int ATTEMPT_INTERVAL_MS = 1500;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
-	static const string SETTINGS_PATH = "$profile:Dream/DigitalCodeLock/Settings.json";
-	static ref DreamCodeLockConfig Config = new DreamCodeLockConfig();
-	static bool Loaded;
-	static bool Ready = true;
+	protected static bool s_DirectoriesReady;
 
-	static void Load()
+	//! Creates the profile folders for lock data and logs on the server.
+	static bool CreateDirectories()
 	{
-		if (Loaded || !GetGame().IsServer())
-			return;
-		Loaded = true;
+		if (s_DirectoriesReady || !GetGame().IsServer())
+			return s_DirectoriesReady;
 		// MakeDirectory creates one level at a time.
-		if (!FileExist(ROOT_DIRECTORY))
-			MakeDirectory(ROOT_DIRECTORY);
-		if (!FileExist(DIRECTORY))
-			MakeDirectory(DIRECTORY);
-		if (!FileExist(LOCKS_DIRECTORY))
-			MakeDirectory(LOCKS_DIRECTORY);
-		string path = SETTINGS_PATH;
-		string error;
-		if (FileExist(path))
+		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY, DreamCodeLockLog.DIRECTORY};
+		foreach (string directory : directories)
 		{
-			if (!JsonFileLoader<DreamCodeLockConfig>.LoadFile(path, Config, error) || !Config)
-			{
-				Ready = false;
-				DreamCodeLockLog.Error("Cannot read settings; managed lock actions disabled. " + error);
-				return;
-			}
+			if (!FileExist(directory))
+				MakeDirectory(directory);
 		}
-		else if (!JsonFileLoader<DreamCodeLockConfig>.SaveFile(path, Config, error))
-		{
-			Ready = false;
-			DreamCodeLockLog.Error("Cannot create settings. " + error);
-		}
-		Config.Validate();
+		s_DirectoriesReady = FileExist(LOCKS_DIRECTORY) && FileExist(DreamCodeLockLog.DIRECTORY);
+		return s_DirectoriesReady;
 	}
 
 	static bool IsStorage(EntityAI host)
 	{
-		Load();
-		if (!host || !Config || !Config.StorageTypes)
+		if (!host)
 			return false;
-		foreach (string type : Config.StorageTypes)
+		foreach (string type : STORAGE_TYPES)
 		{
 			if (host.IsKindOf(type))
 				return true;
@@ -164,7 +131,7 @@ class DreamCodeLockRules
 
 	static bool CanUse(PlayerBase player, DigitalCodeLock lock)
 	{
-		return Ready && player && player.GetIdentity() && player.IsAlive() && !player.IsUnconscious() && !player.IsRestrained() && !player.IsInVehicle() && lock && lock.DreamManaged() && !lock.IsRuined() && InReach(player, lock.GetHierarchyParent()) && HasLineOfSight(player, lock.GetHierarchyParent());
+		return player && player.GetIdentity() && player.IsAlive() && !player.IsUnconscious() && !player.IsRestrained() && !player.IsInVehicle() && lock && lock.DreamManaged() && !lock.IsRuined() && InReach(player, lock.GetHierarchyParent()) && HasLineOfSight(player, lock.GetHierarchyParent());
 	}
 
 	static bool InReach(PlayerBase player, EntityAI host)
@@ -190,16 +157,7 @@ class DreamCodeLockRules
 
 	static void Log(string message, PlayerBase player, DigitalCodeLock lock)
 	{
-		if (Config.LogAccess && player && player.GetIdentity())
+		if (player && player.GetIdentity())
 			DreamCodeLockLog.Info(message + " uid=" + player.GetIdentity().GetId() + " position=" + lock.GetHierarchyParent().GetPosition().ToString());
-	}
-
-	static void SendConfig(PlayerBase player, PlayerIdentity identity)
-	{
-		if (!player || !identity)
-			return;
-		ScriptRPC rpc = new ScriptRPC();
-		rpc.Write(Config.StorageTypes);
-		rpc.Send(player, CONFIG_RPC, true, identity);
 	}
 };
