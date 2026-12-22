@@ -1,4 +1,5 @@
-// Server journal of lock actions, one file per server start. Codes are never written.
+// Server journal of lock actions, one file per server start.
+// New and wrong codes are written in plain text, to this file only.
 class DreamCodeLockLog
 {
 	static const string SET_CODE = "установил код";
@@ -19,23 +20,23 @@ class DreamCodeLockLog
 	}
 
 	// Records an action on a tent or gate lock.
-	static void AddForLock(PlayerBase player, string action, EntityAI host)
+	static void AddForLock(PlayerBase player, string action, EntityAI host, string code = "")
 	{
 		if (!host)
 			return;
 		if (TentBase.Cast(host))
-			Add(player, action, "палатка", host);
+			Add(player, action, "палатка", host, code);
 		else
-			Add(player, action, "забор", host);
+			Add(player, action, "забор", host, code);
 	}
 
 	// Records an action on a building door lock.
-	static void AddForDoor(PlayerBase player, string action, Building host)
+	static void AddForDoor(PlayerBase player, string action, Building host, string code = "")
 	{
-		Add(player, action, "дверь", host);
+		Add(player, action, "дверь", host, code);
 	}
 
-	protected static void Add(PlayerBase player, string action, string kind, EntityAI host)
+	protected static void Add(PlayerBase player, string action, string kind, EntityAI host, string code)
 	{
 		if (!GetGame().IsServer() || !player || !player.GetIdentity() || !host)
 			return;
@@ -50,6 +51,8 @@ class DreamCodeLockLog
 		vector position = host.GetPosition();
 		string line = DateText() + " " + TimeText(":") + " | " + action + " | " + identity.GetPlainId() + " | " + identity.GetPlainName();
 		line += " | " + kind + " " + host.GetType() + " | " + Coordinate(position[0]) + " " + Coordinate(position[1]) + " " + Coordinate(position[2]);
+		if (code != "")
+			line += " | код " + code;
 		FPrintln(file, line);
 		CloseFile(file);
 	}
