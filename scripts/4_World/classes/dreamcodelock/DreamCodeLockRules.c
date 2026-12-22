@@ -2,8 +2,6 @@ class DreamCodeLockRules
 {
 	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
 	static const string SLOT = "Att_CodeLock";
-	// Guests remembered per lock; later ones have to enter the code each time.
-	static const int MAX_GUESTS = 100;
 	// Minimum pause between code attempts of one player, on top of vanilla brute-force protection.
 	static const int ATTEMPT_INTERVAL_MS = 1500;
 	// Server tells a client to open the keypad; far from vanilla ERPCs values.

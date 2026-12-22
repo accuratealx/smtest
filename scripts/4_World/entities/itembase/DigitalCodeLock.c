@@ -98,7 +98,7 @@ modded class DigitalCodeLock
 		string uid = player.GetIdentity().GetId();
 		if (m_DreamAccess.Owner == "")
 			m_DreamAccess.Owner = uid;
-		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.MAX_GUESTS)
+		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamOwner(player))
 			m_DreamAccess.Guests.Set(uid, 1);
 		DreamSyncOwner();
 		DreamSaveAccess();
