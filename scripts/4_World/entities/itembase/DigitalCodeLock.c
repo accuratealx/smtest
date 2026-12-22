@@ -62,7 +62,7 @@ modded class DigitalCodeLock
 		if (!saved)
 		{
 			m_DreamAccessReady = false;
-			DreamCodeLockLog.Error("Access data could not be saved. " + error);
+			ErrorEx("DreamDigitalCodeLock: access data could not be saved. " + error);
 		}
 		return saved;
 	}
@@ -77,7 +77,7 @@ modded class DigitalCodeLock
 		if (!JsonFileLoader<DreamCodeLockAccess>.LoadFile(path, loaded, error) || !loaded || !loaded.Guests)
 		{
 			m_DreamAccessReady = false;
-			DreamCodeLockLog.Error("Invalid access data; remembered access disabled. " + error);
+			ErrorEx("DreamDigitalCodeLock: invalid access data, remembered access disabled. " + error);
 			return;
 		}
 		if (loaded.CodeTag == GetLockPIN().Length() * 1000000 + GetLockPIN().ToInt())
@@ -147,7 +147,6 @@ modded class DigitalCodeLock
 		m_DreamAccess.Guests.Clear();
 		ResetPIN();
 		DreamSaveAccess();
-		DreamCodeLockRules.Log("code reset; all guests removed", player, this);
 		DreamCodeLockRules.Notify(player, "#STR_DREAMCL_CODE_RESET");
 	}
 
@@ -158,7 +157,6 @@ modded class DigitalCodeLock
 		m_DreamAccess.Guests.Clear();
 		DreamSaveAccess();
 		DreamCodeLockRules.Notify(player, "#STR_DREAMCL_CLEARED");
-		DreamCodeLockRules.Log("all guests removed", player, this);
 	}
 
 	void DreamRemove(PlayerBase player)
@@ -243,56 +241,5 @@ modded class DigitalCodeLock
 				return;
 		}
 		super.OnRPC(sender, rpc_type, ctx);
-	}
-};
-
-modded class CodeLockComponent
-{
-	override void SetLockState(bool state, bool sync = true)
-	{
-		super.SetLockState(state, sync);
-		DigitalCodeLock lock = DigitalCodeLock.Cast(m_Parent);
-		if (lock && lock.DreamManaged())
-			lock.DreamUpdateInventory();
-	}
-
-	override protected void CheckCodeRequest(string pin, PlayerIdentity identity)
-	{
-		DigitalCodeLock lock = DigitalCodeLock.Cast(m_Parent);
-		if (!lock || !lock.DreamManaged())
-		{
-			super.CheckCodeRequest(pin, identity);
-			return;
-		}
-		PlayerBase player = DreamCodeLockRules.Player(identity);
-		if (!GetGame().IsServer() || !DreamCodeLockRules.CanUse(player, lock) || !lock.HasEnergy())
-			return;
-		bool success;
-		if (DreamCodeLockRules.ValidCode(pin) && !HasBruteForceProtection())
-		{
-			if (!HasPIN())
-			{
-				// An owner keeps ownership while choosing a new code.
-				if (lock.DreamMaySetCode(player))
-					success = SetLockCode(pin);
-			}
-			else if (pin == GetLockPIN())
-			{
-				SetLockState(false);
-				success = true;
-			}
-			else
-			{
-				HandleBruteForceProtectionServer();
-				DreamCodeLockRules.Log("wrong code", player, lock);
-			}
-		}
-		if (success)
-		{
-			lock.DreamRemember(player);
-			DreamCodeLockRules.Log("code accepted", player, lock);
-		}
-		SyncAndMarkDirty();
-		GetGame().RPCSingleParam(m_Parent, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(success), true, identity);
 	}
 };
