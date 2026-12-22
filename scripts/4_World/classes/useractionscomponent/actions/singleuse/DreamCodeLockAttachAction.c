@@ -13,10 +13,8 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 	}
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		EntityAI host = DreamCodeLockRules.TargetHost(target);
-		TentBase tent = TentBase.Cast(host);
-		// Only on a closed tent: it gets locked as soon as the code is set.
-		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockRules.CanAttach(host) && tent && tent.DreamEntrancesClosed();
+		// Entrances may be open: setting the first code closes them.
+		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockRules.CanAttach(DreamCodeLockRules.TargetHost(target));
 	}
 	override void OnExecuteClient(ActionData action_data)
 	{
