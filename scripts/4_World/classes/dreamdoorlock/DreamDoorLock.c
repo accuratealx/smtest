@@ -9,6 +9,11 @@ class DreamDoorLock
 	ref map<string, int> Guests = new map<string, int>();
 	float Battery = -1;
 
+	bool HasCode()
+	{
+		return Code != "";
+	}
+
 	string Key()
 	{
 		return DreamDoorLocks.MakeKey(Type, Position, Door);

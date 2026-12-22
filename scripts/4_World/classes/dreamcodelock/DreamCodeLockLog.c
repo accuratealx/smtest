@@ -44,7 +44,7 @@ class DreamCodeLockLog
 		FileHandle file = OpenFile(s_Path, FileMode.APPEND);
 		if (!file)
 		{
-			ErrorEx("DreamDigitalCodeLock: action log could not be written to " + s_Path);
+			ErrorEx(DreamCodeLockRules.LOG_PREFIX + "action log could not be written to " + s_Path);
 			return;
 		}
 		PlayerIdentity identity = player.GetIdentity();

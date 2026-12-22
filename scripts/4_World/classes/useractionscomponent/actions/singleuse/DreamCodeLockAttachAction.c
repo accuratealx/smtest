@@ -9,7 +9,7 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 	override void CreateConditionComponents()
 	{
 		m_ConditionItem = new CCINonRuined();
-		m_ConditionTarget = new CCTCursor(3.0);
+		m_ConditionTarget = new CCTCursor(DreamCodeLockRules.REACH);
 	}
 	override void WriteToContext(ParamsWriteContext ctx, ActionData action_data)
 	{
@@ -26,14 +26,19 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 	{
 		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockAim.OnLockPart(target) && DreamCodeLockRules.CanAttach(DreamCodeLockRules.TargetHost(target));
 	}
+	protected void DreamAttach(PlayerBase player, EntityAI host, ItemBase item)
+	{
+		DreamCodeLockKeypad.ExpectAttach(item);
+		player.PredictiveTakeEntityToTargetAttachmentEx(host, item, DreamCodeLockRules.SlotId());
+	}
+
 	override void OnExecuteClient(ActionData action_data)
 	{
 		EntityAI host = DreamCodeLockRules.TargetHost(action_data.m_Target);
 		if (!host || !ActionCondition(action_data.m_Player, action_data.m_Target, action_data.m_MainItem))
 			return;
 		ClearInventoryReservationEx(action_data);
-		DreamCodeLockKeypad.ExpectAttach(action_data.m_MainItem);
-		action_data.m_Player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT));
+		DreamAttach(action_data.m_Player, host, action_data.m_MainItem);
 	}
 
 	override void OnExecuteServer(ActionData action_data)
@@ -48,7 +53,6 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 		PlayerBase player = action_data.m_Player;
 		if (!host || !player || !DreamCodeLockRules.InReach(player, host) || !ActionCondition(player, action_data.m_Target, action_data.m_MainItem))
 			return;
-		DreamCodeLockKeypad.ExpectAttach(action_data.m_MainItem);
-		player.PredictiveTakeEntityToTargetAttachmentEx(host, action_data.m_MainItem, InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT));
+		DreamAttach(player, host, action_data.m_MainItem);
 	}
 };

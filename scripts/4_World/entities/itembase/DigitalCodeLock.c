@@ -72,7 +72,7 @@ modded class DigitalCodeLock
 		if (m_DreamAccess.Save(path, error))
 			return true;
 		m_DreamAccessReady = false;
-		ErrorEx("DreamDigitalCodeLock: access data could not be saved. " + error);
+		ErrorEx(DreamCodeLockRules.LOG_PREFIX + "access data could not be saved. " + error);
 		return false;
 	}
 
@@ -86,7 +86,7 @@ modded class DigitalCodeLock
 		if (!loaded)
 		{
 			m_DreamAccessReady = false;
-			ErrorEx("DreamDigitalCodeLock: invalid access data, remembered access disabled. " + error);
+			ErrorEx(DreamCodeLockRules.LOG_PREFIX + "invalid access data, remembered access disabled. " + error);
 			return;
 		}
 		if (loaded.CodeTag == DreamCodeLockAccess.Tag(GetLockPIN()))
@@ -213,7 +213,7 @@ modded class DigitalCodeLock
 	{
 		super.OnWasAttached(parent, slot_id);
 		if (DreamCodeLockKeypad.TakeAttach(this))
-			GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamCodeLockKeypad.OpenNewLock, 500, false, this);
+			DreamCodeLockKeypad.OpenNewLockLater(this);
 	}
 
 	override void OnStoreSave(ParamsWriteContext ctx)

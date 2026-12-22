@@ -1,5 +1,6 @@
 class DreamCodeLockLimit
 {
+	protected static const float NOTIFICATION_SECONDS = 5;
 	protected static ref array<DigitalCodeLock> s_Locks = new array<DigitalCodeLock>();
 
 	static void Track(DigitalCodeLock lock, bool hasOwner)
@@ -31,7 +32,7 @@ class DreamCodeLockLimit
 			return false;
 		if (Count(player.GetIdentity().GetPlainId()) < limit)
 			return false;
-		NotificationSystem.SendNotificationToPlayerExtended(player, 5, "#DREAM_DIGITALCODELOCK_MESSAGE", "#DREAM_DIGITALCODELOCK_LIMIT");
+		NotificationSystem.SendNotificationToPlayerExtended(player, NOTIFICATION_SECONDS, "#DREAM_DIGITALCODELOCK_MESSAGE", "#DREAM_DIGITALCODELOCK_LIMIT");
 		return true;
 	}
 };

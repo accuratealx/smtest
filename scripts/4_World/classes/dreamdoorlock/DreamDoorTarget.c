@@ -1,5 +1,9 @@
 class DreamDoorTarget
 {
+	// Distances to the door; the wide one is for doors without a sound position.
+	static const float REACH = 4.0;
+	static const float REACH_FROM_BUILDING = 50.0;
+
 	Building Host;
 	int Door;
 	string Id;
@@ -24,6 +28,12 @@ class DreamDoorTarget
 		return new DreamDoorTarget(host, door);
 	}
 
+	static bool IsRegistered(ActionTarget target)
+	{
+		DreamDoorTarget door = From(target);
+		return door && door.Registered();
+	}
+
 	bool Registered()
 	{
 		return DreamDoorLocks.Has(Id);
@@ -44,6 +54,12 @@ class DreamDoorTarget
 		return Host.IsDoorLocked(Door);
 	}
 
+	void Unlock()
+	{
+		if (IsLocked())
+			Host.UnlockDoor(Door, false);
+	}
+
 	bool IsOpen()
 	{
 		return Host.IsDoorOpen(Door);
@@ -55,7 +71,7 @@ class DreamDoorTarget
 			return false;
 		vector position = Host.GetDoorSoundPos(Door);
 		if (position == vector.Zero)
-			return vector.Distance(player.GetPosition(), Host.GetPosition()) <= 50.0;
-		return vector.Distance(player.GetPosition(), position) <= 4.0;
+			return vector.Distance(player.GetPosition(), Host.GetPosition()) <= REACH_FROM_BUILDING;
+		return vector.Distance(player.GetPosition(), position) <= REACH;
 	}
 };

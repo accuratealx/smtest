@@ -4,6 +4,8 @@ class DreamDoorKeypad
 	static const int OPEN = 1;
 	static const int CHANGE_CODE = 2;
 	static const int SESSION_MS = 120000;
+	// The client menu only needs to know that a code exists, not the code itself.
+	protected static const string PLACEHOLDER_CODE = "0000";
 	protected static ref map<string, ref Param3<string, int, int>> s_Sessions = new map<string, ref Param3<string, int, int>>();
 	protected static ref CodeLockComponent s_Target;
 
@@ -33,12 +35,10 @@ class DreamDoorKeypad
 		if (!s_Target || s_Target.GetParent() != player)
 			s_Target = new CodeLockComponent(player);
 		if (hasCode)
-			s_Target.SetLockCode("0000", false);
+			s_Target.SetLockCode(PLACEHOLDER_CODE, false);
 		else
 			s_Target.ResetPIN(false);
-		DigitalCodeLockUIBase menu = DigitalCodeLockUIBase.Cast(GetGame().GetUIManager().EnterScriptedMenu(MENU_DIGITAL_CODELOCK, null));
-		if (menu)
-			menu.SetTargetLock(s_Target);
+		DreamCodeLockKeypad.EnterMenu(s_Target);
 		#endif
 	}
 
@@ -98,7 +98,7 @@ class DreamDoorKeypad
 			DreamCodeLockLog.AddForDoor(player, DreamCodeLockLog.OPEN, host);
 			return true;
 		}
-		if (uid != record.Owner || (mode == SET_CODE) != (record.Code == ""))
+		if (uid != record.Owner || (mode == SET_CODE) == record.HasCode())
 			return false;
 		record.Code = pin;
 		record.Guests.Clear();

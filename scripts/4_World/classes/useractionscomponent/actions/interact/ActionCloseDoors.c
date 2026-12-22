@@ -7,7 +7,7 @@ modded class ActionCloseDoors
 		if (!door)
 			return;
 		DreamDoorLock record = DreamDoorLocks.Get(door.Id);
-		if (record && record.Code != "")
+		if (record && record.HasCode())
 		{
 			DreamDoorHost.Close(door, record);
 			DreamCodeLockLog.AddForDoor(action_data.m_Player, DreamCodeLockLog.CLOSE, door.Host);

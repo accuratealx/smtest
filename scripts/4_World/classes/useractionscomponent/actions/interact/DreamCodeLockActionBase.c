@@ -9,7 +9,7 @@ class DreamCodeLockActionBase : ActionInteractBase
 	override void CreateConditionComponents()
 	{
 		m_ConditionItem = new CCINone();
-		m_ConditionTarget = new CCTCursor(3.0);
+		m_ConditionTarget = new CCTCursor(DreamCodeLockRules.REACH);
 	}
 
 	override bool IsLockTargetOnUse()

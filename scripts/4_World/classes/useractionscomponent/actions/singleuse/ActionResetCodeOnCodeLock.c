@@ -2,15 +2,13 @@ modded class ActionResetCodeOnCodeLock
 {
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);
-		if (lock && lock.DreamManaged())
+		if (DreamCodeLockRules.TargetsManagedLock(target))
 			return false;
 		return super.ActionCondition(player, target, item);
 	}
 	override void OnExecuteServer(ActionData action_data)
 	{
-		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(action_data.m_Target);
-		if (!lock || !lock.DreamManaged())
+		if (!DreamCodeLockRules.TargetsManagedLock(action_data.m_Target))
 			super.OnExecuteServer(action_data);
 	}
 };

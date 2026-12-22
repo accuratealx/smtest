@@ -2,7 +2,6 @@ modded class ActionLockedDoors
 {
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		DreamDoorTarget door = DreamDoorTarget.From(target);
-		return (!door || !door.Registered()) && super.ActionCondition(player, target, item);
+		return !DreamDoorTarget.IsRegistered(target) && super.ActionCondition(player, target, item);
 	}
 };

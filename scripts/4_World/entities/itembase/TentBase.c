@@ -24,7 +24,7 @@ modded class TentBase
 		DigitalCodeLock lock = DreamCodeLockRules.Find(this);
 		if (!lock || !lock.DreamManaged())
 			return false;
-		return lock.IsLocked() || selection.Contains("entrance") || selection.Contains("door");
+		return lock.IsLocked() || DreamIsEntranceSelection(selection);
 	}
 
 	// The part is a tent proxy; its component names are the toggle selections, open or closed.
@@ -53,6 +53,11 @@ modded class TentBase
 	{
 		string selection = toggle.GetToggleOff();
 		selection.ToLower();
+		return DreamIsEntranceSelection(selection);
+	}
+
+	protected bool DreamIsEntranceSelection(string selection)
+	{
 		return selection.Contains("entrance") || selection.Contains("door");
 	}
 
@@ -91,7 +96,7 @@ modded class TentBase
 
 	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
 	{
-		if (DigitalCodeLock.Cast(attachment) && slotId == InventorySlots.GetSlotIdFromString(DreamCodeLockRules.SLOT))
+		if (DigitalCodeLock.Cast(attachment) && slotId == DreamCodeLockRules.SlotId())
 			return DreamCodeLockRules.CanAttach(this) && super.CanReceiveAttachment(attachment, slotId);
 		return !DreamStorageLocked() && super.CanReceiveAttachment(attachment, slotId);
 	}

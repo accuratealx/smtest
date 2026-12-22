@@ -1,6 +1,15 @@
 class DreamCodeLockRules
 {
 	static const string SLOT = "Att_CodeLock";
+	static const string LOG_PREFIX = "DreamDigitalCodeLock: ";
+	static const string JSON_EXTENSION = ".json";
+	static const string TEMPORARY_EXTENSION = ".tmp";
+	static const int MIN_CODE_LENGTH = 4;
+	static const int MAX_CODE_LENGTH = 6;
+	// How far lock actions work on tents, gates and their locks.
+	static const float REACH = 3.0;
+	protected static const float PLAYER_EYE_HEIGHT = 1.5;
+	protected static const float HOST_AIM_HEIGHT = 0.5;
 	static const int RPC_OPEN_KEYPAD = 30350;
 	static const int RPC_ADMIN = 30351;
 	static const int RPC_DOOR_INFO = 30352;
@@ -30,6 +39,17 @@ class DreamCodeLockRules
 		return s_DirectoriesReady;
 	}
 
+	// Replaces path with the written temporary file, which is removed either way.
+	static bool CommitFile(string temporary, string path, bool written)
+	{
+		bool saved;
+		if (written)
+			saved = CopyFile(temporary, path);
+		if (FileExist(temporary))
+			DeleteFile(temporary);
+		return saved;
+	}
+
 	static void LoadSettings()
 	{
 		CreateDirectories();
@@ -37,13 +57,13 @@ class DreamCodeLockRules
 		if (!FileExist(SETTINGS_FILE))
 		{
 			if (!JsonFileLoader<DreamCodeLockSettings>.SaveFile(SETTINGS_FILE, Settings, error))
-				ErrorEx("DreamDigitalCodeLock: settings could not be saved. " + error);
+				ErrorEx(DreamCodeLockRules.LOG_PREFIX + "settings could not be saved. " + error);
 			return;
 		}
 		DreamCodeLockSettings loaded;
 		if (!JsonFileLoader<DreamCodeLockSettings>.LoadFile(SETTINGS_FILE, loaded, error) || !loaded || !loaded.Admins)
 		{
-			ErrorEx("DreamDigitalCodeLock: invalid settings, defaults used. " + error);
+			ErrorEx(DreamCodeLockRules.LOG_PREFIX + "invalid settings, defaults used. " + error);
 			return;
 		}
 		Settings = loaded;
@@ -56,9 +76,14 @@ class DreamCodeLockRules
 		return player && player.GetIdentity() && Settings.Admins.Find(player.GetIdentity().GetPlainId()) >= 0;
 	}
 
+	static int SlotId()
+	{
+		return InventorySlots.GetSlotIdFromString(SLOT);
+	}
+
 	static bool IsLockableTent(EntityAI host)
 	{
-		return TentBase.Cast(host) && host.GetInventory().HasAttachmentSlot(InventorySlots.GetSlotIdFromString(SLOT));
+		return TentBase.Cast(host) && host.GetInventory().HasAttachmentSlot(SlotId());
 	}
 
 	static bool CanAttach(EntityAI host)
@@ -95,10 +120,16 @@ class DreamCodeLockRules
 		return Find(TargetHost(target));
 	}
 
+	static bool TargetsManagedLock(ActionTarget target)
+	{
+		DigitalCodeLock lock = TargetLock(target);
+		return lock && lock.DreamManaged();
+	}
+
 	static bool HasLineOfSight(PlayerBase player, EntityAI host)
 	{
-		vector start = player.GetPosition() + Vector(0, 1.5, 0);
-		vector end = host.GetPosition() + Vector(0, 0.5, 0);
+		vector start = player.GetPosition() + Vector(0, PLAYER_EYE_HEIGHT, 0);
+		vector end = host.GetPosition() + Vector(0, HOST_AIM_HEIGHT, 0);
 		RaycastRVParams ray = new RaycastRVParams(start, end, player);
 		ray.with = host;
 		ray.sorted = true;
@@ -116,7 +147,7 @@ class DreamCodeLockRules
 
 	static bool ValidCode(string pin)
 	{
-		if (pin.Length() < 4 || pin.Length() > 6)
+		if (pin.Length() < MIN_CODE_LENGTH || pin.Length() > MAX_CODE_LENGTH)
 			return false;
 		for (int i = 0; i < pin.Length(); i++)
 		{
@@ -150,6 +181,6 @@ class DreamCodeLockRules
 		vector nearest;
 		for (int axis = 0; axis < 3; axis++)
 			nearest[axis] = Math.Clamp(relativePosition[axis], minimum[axis], maximum[axis]);
-		return vector.Distance(player.GetPosition(), host.ModelToWorld(nearest)) <= 3.0;
+		return vector.Distance(player.GetPosition(), host.ModelToWorld(nearest)) <= REACH;
 	}
 };
