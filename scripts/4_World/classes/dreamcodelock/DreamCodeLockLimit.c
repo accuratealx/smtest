@@ -22,13 +22,13 @@ class DreamCodeLockLimit
 		return count;
 	}
 
-	static bool Reached(PlayerBase player)
+	static bool Reached(PlayerBase player, string target)
 	{
 		int limit = DreamCodeLockRules.Settings.MaxLocksPerPlayer;
 		if (limit <= 0 || !player || !player.GetIdentity())
 			return false;
 		#ifdef DIAG
-		Print("DreamDigitalCodeLock: limit " + limit.ToString() + ", locks " + Count(player.GetIdentity().GetPlainId()).ToString() + ", admin " + DreamCodeLockRules.IsAdmin(player).ToString());
+		Print("DreamDigitalCodeLock: " + target + ", limit " + limit.ToString() + ", locks " + Count(player.GetIdentity().GetPlainId()).ToString() + ", admin " + DreamCodeLockRules.IsAdmin(player).ToString());
 		#endif
 		#ifndef DIAG
 		if (DreamCodeLockRules.IsAdmin(player))

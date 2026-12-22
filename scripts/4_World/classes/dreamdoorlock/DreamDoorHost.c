@@ -12,7 +12,7 @@ class DreamDoorHost
 	static void Attach(PlayerBase player, DigitalCodeLock lock, DreamDoorTarget door)
 	{
 		string uid = player.GetIdentity().GetPlainId();
-		if (DreamCodeLockLimit.Reached(player))
+		if (DreamCodeLockLimit.Reached(player, "door " + door.Id))
 			return;
 		DreamDoorLock record = new DreamDoorLock();
 		record.Type = door.Host.GetType();
