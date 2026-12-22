@@ -62,6 +62,16 @@ modded class TentBase
 		return !DreamStorageLocked() && super.CanDisplayCargo();
 	}
 
+	override bool CanDisplayAttachmentSlot(int slot_id)
+	{
+		return !DreamStorageLocked() && super.CanDisplayAttachmentSlot(slot_id);
+	}
+
+	override bool CanDisplayAttachmentCategory(string category_name)
+	{
+		return !DreamStorageLocked() && super.CanDisplayAttachmentCategory(category_name);
+	}
+
 	override bool CanReceiveItemIntoCargo(EntityAI item)
 	{
 		return !DreamStorageLocked() && super.CanReceiveItemIntoCargo(item);
