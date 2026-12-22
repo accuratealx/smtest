@@ -3,7 +3,8 @@ class DreamCodeLockAccess
 {
 	string Owner;
 	int CodeTag;
-	ref array<string> Guests = new array<string>();
+	// Member UID -> 1; a map only for the lookup by UID.
+	ref map<string, int> Guests = new map<string, int>();
 
 	//! Ties the data to a code, so that a changed code drops remembered access.
 	static int Tag(string pin)

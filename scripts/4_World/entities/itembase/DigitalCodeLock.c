@@ -49,7 +49,7 @@ modded class DigitalCodeLock
 	{
 		if (!player || !player.GetIdentity() || !m_DreamAccessReady)
 			return false;
-		return DreamOwner(player) || m_DreamAccess.Guests.Find(player.GetIdentity().GetId()) >= 0;
+		return DreamOwner(player) || m_DreamAccess.Guests.Contains(player.GetIdentity().GetId());
 	}
 
 	bool DreamMaySetCode(PlayerBase player)
@@ -98,8 +98,8 @@ modded class DigitalCodeLock
 		string uid = player.GetIdentity().GetId();
 		if (m_DreamAccess.Owner == "")
 			m_DreamAccess.Owner = uid;
-		else if (m_DreamAccess.Guests.Find(uid) < 0 && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.MAX_GUESTS)
-			m_DreamAccess.Guests.Insert(uid);
+		else if (!m_DreamAccess.Guests.Contains(uid) && !DreamOwner(player) && m_DreamAccess.Guests.Count() < DreamCodeLockRules.MAX_GUESTS)
+			m_DreamAccess.Guests.Set(uid, 1);
 		DreamSyncOwner();
 		DreamSaveAccess();
 	}
