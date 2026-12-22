@@ -10,10 +10,15 @@ class DreamDoorLocks
 
 	static string MakeKey(string type, vector position, int door)
 	{
+		return BuildingName(type, position) + "_" + door.ToString();
+	}
+
+	static string BuildingName(string type, vector position)
+	{
 		int x = Math.Round(position[0] * 10);
 		int y = Math.Round(position[1] * 10);
 		int z = Math.Round(position[2] * 10);
-		return type + ":" + x.ToString() + ":" + y.ToString() + ":" + z.ToString() + ":" + door.ToString();
+		return type + "_" + x.ToString() + "_" + y.ToString() + "_" + z.ToString();
 	}
 
 	static DreamDoorLock Get(string key)
@@ -82,13 +87,28 @@ class DreamDoorLocks
 	static void Load()
 	{
 		DreamCodeLockRules.CreateDirectories();
-		if (!FileExist(DreamCodeLockRules.DOORS_FILE))
+		string fileName;
+		FileAttr attributes;
+		FindFileHandle handle = FindFile(DreamCodeLockRules.DOORS_DIRECTORY + "/*.json", fileName, attributes, 0);
+		if (!handle)
 			return;
+		bool found = true;
+		while (found)
+		{
+			LoadBuilding(DreamCodeLockRules.DOORS_DIRECTORY + "/" + fileName);
+			found = FindNextFile(handle, fileName, attributes);
+		}
+		CloseFindFile(handle);
+		ApplyLocks();
+	}
+
+	protected static void LoadBuilding(string path)
+	{
 		DreamDoorLockList list;
 		string error;
-		if (!JsonFileLoader<DreamDoorLockList>.LoadFile(DreamCodeLockRules.DOORS_FILE, list, error) || !list || !list.Doors)
+		if (!JsonFileLoader<DreamDoorLockList>.LoadFile(path, list, error) || !list || !list.Doors)
 		{
-			ErrorEx("DreamDigitalCodeLock: door locks could not be loaded. " + error);
+			ErrorEx("DreamDigitalCodeLock: door locks could not be loaded from " + path + ". " + error);
 			return;
 		}
 		foreach (DreamDoorLock door : list.Doors)
@@ -96,7 +116,6 @@ class DreamDoorLocks
 			if (door && door.Guests)
 				s_Doors.Set(door.Key(), door);
 		}
-		ApplyLocks();
 	}
 
 	protected static void ApplyLocks()
@@ -111,13 +130,19 @@ class DreamDoorLocks
 		}
 	}
 
-	static bool Save()
+	static bool Save(DreamDoorLock record)
 	{
 		DreamCodeLockRules.CreateDirectories();
+		string building = BuildingName(record.Type, record.Position);
+		string path = DreamCodeLockRules.DOORS_DIRECTORY + "/" + building + ".json";
 		DreamDoorLockList list = new DreamDoorLockList();
 		foreach (DreamDoorLock door : s_Doors)
-			list.Doors.Insert(door);
-		string path = DreamCodeLockRules.DOORS_FILE;
+		{
+			if (BuildingName(door.Type, door.Position) == building)
+				list.Doors.Insert(door);
+		}
+		if (list.Doors.Count() == 0)
+			return !FileExist(path) || DeleteFile(path);
 		string temporary = path + ".tmp";
 		string error;
 		bool saved = JsonFileLoader<DreamDoorLockList>.SaveFile(temporary, list, error);
@@ -126,21 +151,24 @@ class DreamDoorLocks
 		if (FileExist(temporary))
 			DeleteFile(temporary);
 		if (!saved)
-			ErrorEx("DreamDigitalCodeLock: door locks could not be saved. " + error);
+			ErrorEx("DreamDigitalCodeLock: door locks could not be saved to " + path + ". " + error);
 		return saved;
 	}
 
 	static void Set(DreamDoorLock door)
 	{
 		s_Doors.Set(door.Key(), door);
-		Save();
+		Save(door);
 		Broadcast(door.Key(), door);
 	}
 
 	static void Remove(string key)
 	{
+		DreamDoorLock door = Get(key);
+		if (!door)
+			return;
 		s_Doors.Remove(key);
-		Save();
+		Save(door);
 		Broadcast(key, null);
 	}
 

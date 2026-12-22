@@ -34,7 +34,7 @@ class DreamDoorHost
 	static void Open(DreamDoorTarget door, DreamDoorLock record)
 	{
 		record.Locked = false;
-		DreamDoorLocks.Save();
+		DreamDoorLocks.Save(record);
 		if (door.IsLocked())
 			door.Host.UnlockDoor(door.Door);
 		door.Host.OpenDoor(door.Door);
@@ -43,7 +43,7 @@ class DreamDoorHost
 	static void Close(DreamDoorTarget door, DreamDoorLock record)
 	{
 		record.Locked = true;
-		DreamDoorLocks.Save();
+		DreamDoorLocks.Save(record);
 		door.Host.LockDoor(door.Door, true);
 	}
 
