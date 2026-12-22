@@ -24,11 +24,12 @@ for file in config.cpp $(find scripts -name '*.c'); do
 		}' "$file" || status=1
 done
 
-# The old MF prefix must not come back.
-if grep -nE '(\b|m_|STR_)MF' config.cpp stringtable.csv $(find scripts -name '*.c'); then
-	echo "leftover MF prefix found"
-	status=1
-fi
+# The old MF prefix must not come back (grep exits 2 when a file is missing).
+grep -nE '(\b|m_|STR_)MF' config.cpp languagecore/stringtable.csv $(find scripts -name '*.c')
+case $? in
+	0) echo "leftover MF prefix found"; status=1 ;;
+	2) echo "cannot read a checked file"; status=1 ;;
+esac
 
 [ "$status" -eq 0 ] && echo "check: ok"
 exit "$status"

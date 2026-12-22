@@ -1,7 +1,5 @@
 class DreamCodeLockUseAction : ActionInteractBase
 {
-	override bool IsUsingProxies() { return true; }
-
 	void DreamCodeLockUseAction()
 	{
 		m_CommandUID = DayZPlayerConstants.CMD_ACTIONMOD_ATTACHITEM;
