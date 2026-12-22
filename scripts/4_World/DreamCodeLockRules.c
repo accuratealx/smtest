@@ -51,7 +51,7 @@ class DreamCodeLockRules
 	{
 		if (!IsStorage(host) || host.GetHierarchyParent() || host.IsRuined() || Find(host))
 			return false;
-		if (host.FindAttachmentBySlotName("Att_ExpansionCodeLock") || host.FindAttachmentBySlotName("Att_CombinationLock"))
+		if (host.FindAttachmentBySlotName("Att_ExpansionCodeLock"))
 			return false;
 		TentBase tent = TentBase.Cast(host);
 		return !tent || tent.GetState() == TentBase.PITCHED;
