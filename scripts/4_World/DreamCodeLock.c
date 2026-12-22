@@ -8,7 +8,7 @@ modded class DigitalCodeLock
 
 	bool DreamManaged()
 	{
-		return !DigitalCodeLock_Bunker.Cast(this) && GetHierarchyParent() && (Fence.Cast(GetHierarchyParent()) || DreamCodeLockRules.IsStorage(GetHierarchyParent()));
+		return !DigitalCodeLock_Bunker.Cast(this) && GetHierarchyParent() && (Fence.Cast(GetHierarchyParent()) || DreamCodeLockRules.IsLockableTent(GetHierarchyParent()));
 	}
 
 	override void SetActions()
@@ -115,7 +115,7 @@ modded class DigitalCodeLock
 	void DreamUpdateInventory()
 	{
 		EntityAI host = GetHierarchyParent();
-		if (!host || !DreamCodeLockRules.IsStorage(host))
+		if (!host || !DreamCodeLockRules.IsLockableTent(host))
 			return;
 		if (IsLocked())
 		{
@@ -174,7 +174,7 @@ modded class DigitalCodeLock
 
 	override bool HasValidParent()
 	{
-		if (!DigitalCodeLock_Bunker.Cast(this) && DreamCodeLockRules.IsStorage(GetHierarchyParent()))
+		if (!DigitalCodeLock_Bunker.Cast(this) && DreamCodeLockRules.IsLockableTent(GetHierarchyParent()))
 			return true;
 		return super.HasValidParent();
 	}

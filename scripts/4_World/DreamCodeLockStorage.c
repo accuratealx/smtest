@@ -3,8 +3,6 @@ modded class TentBase
 	//! True while a code lock of this mod on the tent is locked.
 	bool DreamStorageLocked()
 	{
-		if (!DreamCodeLockRules.IsStorage(this))
-			return false;
 		DigitalCodeLock lock = DreamCodeLockRules.Find(this);
 		return lock && lock.DreamManaged() && lock.IsLocked();
 	}
