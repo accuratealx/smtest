@@ -27,6 +27,28 @@ modded class TentBase
 		return lock.IsLocked() || selection.Contains("entrance") || selection.Contains("door");
 	}
 
+	// The part is a tent proxy; its component names are the toggle selections, open or closed.
+	bool DreamIsEntrancePart(Object part, int componentIndex)
+	{
+		if (!part || componentIndex < 0)
+			return false;
+		array<string> names = new array<string>();
+		part.GetActionComponentNameList(componentIndex, names);
+		for (int i = 0; i < m_ToggleAnimations.Count(); i++)
+		{
+			ToggleAnimations toggle = m_ToggleAnimations.GetKey(i);
+			if (!DreamIsEntrance(toggle))
+				continue;
+			string closedSelection = toggle.GetToggleOn();
+			closedSelection.ToLower();
+			string openSelection = toggle.GetToggleOff();
+			openSelection.ToLower();
+			if (names.Find(closedSelection) >= 0 || names.Find(openSelection) >= 0)
+				return true;
+		}
+		return false;
+	}
+
 	protected bool DreamIsEntrance(ToggleAnimations toggle)
 	{
 		string selection = toggle.GetToggleOff();

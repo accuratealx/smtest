@@ -11,9 +11,20 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 		m_ConditionItem = new CCINonRuined();
 		m_ConditionTarget = new CCTCursor(3.0);
 	}
+	override void WriteToContext(ParamsWriteContext ctx, ActionData action_data)
+	{
+		super.WriteToContext(ctx, action_data);
+		DreamCodeLockAim.Write(ctx, action_data.m_Target);
+	}
+
+	override bool ReadFromContext(ParamsReadContext ctx, out ActionReciveData action_recive_data)
+	{
+		return super.ReadFromContext(ctx, action_recive_data) && DreamCodeLockAim.Read(ctx, action_recive_data.m_Target);
+	}
+
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockRules.CanAttach(DreamCodeLockRules.TargetHost(target));
+		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockAim.OnLockPart(target) && DreamCodeLockRules.CanAttach(DreamCodeLockRules.TargetHost(target));
 	}
 	override void OnExecuteClient(ActionData action_data)
 	{

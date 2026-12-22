@@ -17,12 +17,25 @@ class DreamCodeLockActionBase : ActionInteractBase
 		return false;
 	}
 
+	override void WriteToContext(ParamsWriteContext ctx, ActionData action_data)
+	{
+		super.WriteToContext(ctx, action_data);
+		DreamCodeLockAim.Write(ctx, action_data.m_Target);
+	}
+
+	override bool ReadFromContext(ParamsReadContext ctx, out ActionReciveData action_recive_data)
+	{
+		return super.ReadFromContext(ctx, action_recive_data) && DreamCodeLockAim.Read(ctx, action_recive_data.m_Target);
+	}
+
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 		#ifndef NO_GUI
 		if (GetGame().GetUIManager().GetMenu())
 			return false;
 		#endif
+		if (!DreamCodeLockAim.OnLockPart(target))
+			return false;
 		DigitalCodeLock lock = DreamCodeLockRules.TargetLock(target);
 		if (lock)
 			return lock.DreamManaged() && LockCondition(player, lock);
