@@ -2,8 +2,6 @@ class DreamCodeLockRules
 {
 	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
 	static const string SLOT = "Att_CodeLock";
-	// Minimum pause between code attempts of one player, on top of vanilla brute-force protection.
-	static const int ATTEMPT_INTERVAL_MS = 1500;
 	// Server tells a client to open the keypad; far from vanilla ERPCs values.
 	static const int RPC_OPEN_KEYPAD = 1146244353;
 	static const string ROOT_DIRECTORY = "$profile:Dream";

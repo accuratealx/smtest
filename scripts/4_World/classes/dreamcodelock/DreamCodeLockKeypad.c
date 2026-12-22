@@ -7,8 +7,6 @@ class DreamCodeLockKeypad
 	protected static ref map<string, ref Param2<DigitalCodeLock, int>> s_CodeChanges;
 	// Lock this client is attaching; its keypad opens once it sits in the slot.
 	protected static DigitalCodeLock s_AttachingLock;
-	// Player UID and kind of request -> time before which the next one is ignored (server).
-	protected static ref map<string, int> s_NextRequest;
 
 	//! Opens the keypad for this player: over RPC on a server, directly offline.
 	static void Show(DigitalCodeLock lock, PlayerBase player)
@@ -51,23 +49,6 @@ class DreamCodeLockKeypad
 			return false;
 		s_CodeChanges.Remove(uid);
 		return change.param1 == lock && GetGame().GetTime() < change.param2 && lock.DreamOwner(player);
-	}
-
-	//! Server gate for keypad RPCs: a player in reach of a powered lock, at most one per interval.
-	static bool AcceptRequest(DigitalCodeLock lock, PlayerIdentity identity, int interval)
-	{
-		PlayerBase player = DreamCodeLockRules.Player(identity);
-		if (!DreamCodeLockRules.CanUse(player, lock) || !lock.HasEnergy())
-			return false;
-		if (!s_NextRequest || s_NextRequest.Count() > 1000)
-			s_NextRequest = new map<string, int>();
-		string key = identity.GetId() + ":" + interval.ToString();
-		int next;
-		int now = GetGame().GetTime();
-		if (s_NextRequest.Find(key, next) && now < next)
-			return false;
-		s_NextRequest.Set(key, now + interval);
-		return true;
 	}
 
 	//! Called by attach actions on the attaching client, before the lock moves.

@@ -229,17 +229,6 @@ modded class DigitalCodeLock
 
 	override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 	{
-		if (GetGame().IsServer() && DreamManaged())
-		{
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_REQUEST && !DreamCodeLockKeypad.AcceptRequest(this, sender, DreamCodeLockRules.ATTEMPT_INTERVAL_MS))
-			{
-				GetGame().RPCSingleParam(this, ERPCs.RPC_CODE_LOCK_RESPONSE, new Param1<bool>(false), true, sender);
-				return;
-			}
-			// Responses only go server to client.
-			if (rpc_type == ERPCs.RPC_CODE_LOCK_RESPONSE || (rpc_type == ERPCs.RPC_CODE_LOCK_UI_ACTION && !DreamCodeLockKeypad.AcceptRequest(this, sender, 100)))
-				return;
-		}
 		if (!GetGame().IsServer() && rpc_type == DreamCodeLockRules.RPC_OPEN_KEYPAD)
 		{
 			DreamCodeLockKeypad.Open(this);
