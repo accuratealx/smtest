@@ -34,7 +34,12 @@ modded class CodeLockComponent
 			return false;
 		if (!HasPIN())
 		{
-			if (!lock.DreamMaySetCode(player) || (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player)) || !SetLockCode(pin))
+			if (lock.DreamOwnerId() == "" && DreamCodeLockLimit.Reached(player))
+			{
+				lock.DreamDropAt(player);
+				return true;
+			}
+			if (!lock.DreamMaySetCode(player) || !SetLockCode(pin))
 				return false;
 			lock.DreamRemember(player);
 			DreamCodeLockHost.Close(lock);
