@@ -1,6 +1,7 @@
 class DreamDoorLocks
 {
 	protected static const float BUILDING_SEARCH_RADIUS = 1.0;
+	protected static const int DOORS_PER_RPC = 50;
 	protected static ref map<string, ref DreamDoorLock> s_Doors = new map<string, ref DreamDoorLock>();
 	protected static ref map<string, ref Param2<int, bool>> s_ClientDoors = new map<string, ref Param2<int, bool>>();
 
@@ -170,24 +171,38 @@ class DreamDoorLocks
 		Broadcast(key, null);
 	}
 
+	// RPC_DOOR_INFO: int count, then count times: string key, bool locked, int ownerHash, bool hasCode.
 	protected static void Broadcast(string key, DreamDoorLock door)
 	{
+		ScriptRPC rpc = new ScriptRPC();
+		int count = 1;
+		rpc.Write(count);
+		WriteInfo(rpc, key, door);
 		array<Man> players = new array<Man>();
 		GetGame().GetPlayers(players);
 		foreach (Man man : players)
-			SendInfo(PlayerBase.Cast(man), key, door);
+			SendInfo(PlayerBase.Cast(man), rpc);
 	}
 
 	static void SendAll(PlayerBase player)
 	{
-		foreach (string key, DreamDoorLock door : s_Doors)
-			SendInfo(player, key, door);
+		int total = s_Doors.Count();
+		for (int start = 0; start < total; start += DOORS_PER_RPC)
+		{
+			int count = total - start;
+			if (count > DOORS_PER_RPC)
+				count = DOORS_PER_RPC;
+			ScriptRPC rpc = new ScriptRPC();
+			rpc.Write(count);
+			for (int i = start; i < start + count; i++)
+				WriteInfo(rpc, s_Doors.GetKey(i), s_Doors.GetElement(i));
+			SendInfo(player, rpc);
+		}
 	}
 
-	protected static void SendInfo(PlayerBase player, string key, DreamDoorLock door)
+	protected static void WriteInfo(ScriptRPC rpc, string key, DreamDoorLock door)
 	{
-		if (!player || !player.GetIdentity())
-			return;
+		bool locked = door != null;
 		int ownerHash;
 		bool hasCode;
 		if (door)
@@ -195,8 +210,17 @@ class DreamDoorLocks
 			ownerHash = door.Owner.Hash();
 			hasCode = door.HasCode();
 		}
-		Param4<string, bool, int, bool> info = new Param4<string, bool, int, bool>(key, door != null, ownerHash, hasCode);
-		player.RPCSingleParam(DreamCodeLockRules.RPC_DOOR_INFO, info, true, player.GetIdentity());
+		rpc.Write(key);
+		rpc.Write(locked);
+		rpc.Write(ownerHash);
+		rpc.Write(hasCode);
+	}
+
+	protected static void SendInfo(PlayerBase player, ScriptRPC rpc)
+	{
+		if (!player || !player.GetIdentity())
+			return;
+		rpc.Send(player, DreamCodeLockRules.RPC_DOOR_INFO, true, player.GetIdentity());
 	}
 
 	static void ResetClient()
@@ -206,12 +230,21 @@ class DreamDoorLocks
 
 	static void OnInfo(ParamsReadContext ctx)
 	{
-		Param4<string, bool, int, bool> info = new Param4<string, bool, int, bool>("", false, 0, false);
-		if (!ctx.Read(info))
+		int count;
+		if (!ctx.Read(count))
 			return;
-		if (info.param2)
-			s_ClientDoors.Set(info.param1, new Param2<int, bool>(info.param3, info.param4));
-		else
-			s_ClientDoors.Remove(info.param1);
+		for (int i = 0; i < count; i++)
+		{
+			string key;
+			bool locked;
+			int ownerHash;
+			bool hasCode;
+			if (!ctx.Read(key) || !ctx.Read(locked) || !ctx.Read(ownerHash) || !ctx.Read(hasCode))
+				return;
+			if (locked)
+				s_ClientDoors.Set(key, new Param2<int, bool>(ownerHash, hasCode));
+			else
+				s_ClientDoors.Remove(key);
+		}
 	}
 };
