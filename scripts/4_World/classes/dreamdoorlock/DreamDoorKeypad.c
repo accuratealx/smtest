@@ -9,7 +9,7 @@ class DreamDoorKeypad
 
 	static void Start(PlayerBase player, DreamDoorTarget door, int mode)
 	{
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		s_Sessions.Set(uid, new Param3<string, int, int>(door.Id, mode, GetGame().GetTime() + SESSION_MS));
 		bool hasCode = mode != SET_CODE;
 		if (GetGame().IsMultiplayer())
@@ -55,7 +55,7 @@ class DreamDoorKeypad
 	{
 		if (!player || !player.GetIdentity())
 			return false;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		Param3<string, int, int> session;
 		if (!s_Sessions.Find(uid, session))
 			return false;
@@ -81,7 +81,7 @@ class DreamDoorKeypad
 		DreamDoorTarget door = new DreamDoorTarget(host, record.Door);
 		if (!door.InReach(player))
 			return false;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		if (mode == OPEN)
 		{
 			if (pin != record.Code)

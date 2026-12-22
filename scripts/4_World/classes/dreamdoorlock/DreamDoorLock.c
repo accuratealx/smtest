@@ -18,7 +18,7 @@ class DreamDoorLock
 	{
 		if (!player || !player.GetIdentity())
 			return false;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		return uid == Owner || Guests.Contains(uid);
 	}
 };

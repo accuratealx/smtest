@@ -45,7 +45,7 @@ class DreamDoorLocks
 	{
 		if (!player || !player.GetIdentity())
 			return false;
-		string uid = player.GetIdentity().GetId();
+		string uid = player.GetIdentity().GetPlainId();
 		if (GetGame().IsServer())
 		{
 			DreamDoorLock door = Get(key);
