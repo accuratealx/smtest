@@ -1,4 +1,3 @@
-//! Shared setup of the code lock actions; the server checks reach and sight again before Execute.
 class DreamCodeLockActionBase : ActionInteractBase
 {
 	void DreamCodeLockActionBase()
@@ -23,7 +22,6 @@ class DreamCodeLockActionBase : ActionInteractBase
 		return lock && lock.DreamManaged() && LockCondition(player, lock);
 	}
 
-	//! When the action is offered for a lock of this mod.
 	protected bool LockCondition(PlayerBase player, DigitalCodeLock lock)
 	{
 		return false;
@@ -36,6 +34,5 @@ class DreamCodeLockActionBase : ActionInteractBase
 			Execute(action_data.m_Player, lock);
 	}
 
-	//! Does the action on the server.
 	protected void Execute(PlayerBase player, DigitalCodeLock lock) {}
 };

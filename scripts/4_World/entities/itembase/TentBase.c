@@ -1,13 +1,11 @@
 modded class TentBase
 {
-	//! True while a code lock of this mod on the tent is locked.
 	bool DreamStorageLocked()
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.Find(this);
 		return lock && lock.DreamManaged() && lock.IsLocked();
 	}
 
-	//! Opens or closes all entrances; windows are left as they are.
 	void DreamSetEntrancesOpen(bool open)
 	{
 		for (int i = 0; i < m_ToggleAnimations.Count(); i++)
@@ -21,7 +19,6 @@ modded class TentBase
 		}
 	}
 
-	//! Entrances of a locked tent belong to the lock actions; windows stay with vanilla while unlocked.
 	bool DreamToggleBlocked(string selection)
 	{
 		DigitalCodeLock lock = DreamCodeLockRules.Find(this);

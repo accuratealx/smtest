@@ -1,14 +1,9 @@
-//! Who gets the vanilla keypad menu and what the next confirmed code means.
 class DreamCodeLockKeypad
 {
-	// How long an owner's "change code" waits for the new code.
 	static const int CODE_CHANGE_MS = 120000;
-	// Owner UID -> lock and deadline of a pending code change (server).
 	protected static ref map<string, ref Param2<DigitalCodeLock, int>> s_CodeChanges;
-	// Lock this client is attaching; its keypad opens once it sits in the slot.
 	protected static DigitalCodeLock s_AttachingLock;
 
-	//! Opens the keypad for this player: over RPC on a server, directly offline.
 	static void Show(DigitalCodeLock lock, PlayerBase player)
 	{
 		if (GetGame().IsMultiplayer())
@@ -17,7 +12,6 @@ class DreamCodeLockKeypad
 			Open(lock);
 	}
 
-	//! Opens the keypad menu on this machine.
 	static void Open(DigitalCodeLock lock)
 	{
 		#ifndef NO_GUI
@@ -29,7 +23,6 @@ class DreamCodeLockKeypad
 		#endif
 	}
 
-	//! The next code this owner confirms on the lock becomes its new code.
 	static void StartCodeChange(DigitalCodeLock lock, PlayerBase player)
 	{
 		if (!s_CodeChanges)
@@ -38,7 +31,6 @@ class DreamCodeLockKeypad
 		Show(lock, player);
 	}
 
-	//! True once if this owner started a code change on this lock and it has not expired.
 	static bool TakeCodeChange(DigitalCodeLock lock, PlayerBase player)
 	{
 		if (!s_CodeChanges || !player || !player.GetIdentity())
@@ -51,7 +43,6 @@ class DreamCodeLockKeypad
 		return change.param1 == lock && GetGame().GetTime() < change.param2 && lock.DreamOwner(player);
 	}
 
-	//! Called by attach actions on the attaching client, before the lock moves.
 	static void ExpectAttach(ItemBase item)
 	{
 		DigitalCodeLock lock = DigitalCodeLock.Cast(item);
@@ -59,7 +50,6 @@ class DreamCodeLockKeypad
 			s_AttachingLock = lock;
 	}
 
-	//! True once for the lock this client has just attached.
 	static bool TakeAttach(DigitalCodeLock lock)
 	{
 		if (!s_AttachingLock || s_AttachingLock != lock)

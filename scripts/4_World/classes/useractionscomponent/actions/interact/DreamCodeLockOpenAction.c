@@ -1,4 +1,3 @@
-//! Opens a locked gate or tent: the owner and members at once, anyone else after entering the code.
 class DreamCodeLockOpenAction : DreamCodeLockActionBase
 {
 	void DreamCodeLockOpenAction()

@@ -4,7 +4,6 @@ modded class DigitalCodeLock
 	protected bool m_DreamRemoving;
 	protected bool m_DreamAccessReady = true;
 	protected EntityAI m_DreamInventoryHost;
-	// Hash of the owner UID, synced so clients know whom to offer the owner actions.
 	protected int m_DreamOwnerHash;
 
 	override protected void Init()
@@ -29,7 +28,6 @@ modded class DigitalCodeLock
 		return player && player.GetIdentity() && m_DreamAccessReady && m_DreamAccess.Owner != "" && m_DreamAccess.Owner == player.GetIdentity().GetId();
 	}
 
-	//! Owner check that also works on clients, through the synced owner hash.
 	bool DreamIsOwner(PlayerBase player)
 	{
 		if (GetGame().IsServer())
@@ -63,7 +61,7 @@ modded class DigitalCodeLock
 			return false;
 		string path = DreamCodeLockAccess.PathFor(this);
 		if (path == "")
-			return true; // Newly spawned items get their persistent ID on the first save.
+			return true;
 		m_DreamAccess.CodeTag = DreamCodeLockAccess.Tag(GetLockPIN());
 		string error;
 		if (m_DreamAccess.Save(path, error))
@@ -132,7 +130,6 @@ modded class DigitalCodeLock
 		}
 	}
 
-	//! Forgets all members; used after the owner changed the code.
 	void DreamClearGuests()
 	{
 		m_DreamAccess.Guests.Clear();
@@ -141,12 +138,10 @@ modded class DigitalCodeLock
 
 	void DreamRemove(PlayerBase player)
 	{
-		if (!DreamCodeLockRules.CanUse(player, this) || !DreamMaySetCode(player)) // also requires readable access data
+		if (!DreamCodeLockRules.CanUse(player, this) || !DreamMaySetCode(player))
 			return;
 		EntityAI host = GetHierarchyParent();
 		SetLockState(false);
-		// Dropped through the host's inventory like vanilla UnlockOnServer; dropping it
-		// through the player's inventory left the lock in a state nobody could pick up.
 		m_DreamRemoving = true;
 		host.GetInventory().DropEntity(InventoryMode.SERVER, host, this);
 		m_DreamRemoving = false;
@@ -181,7 +176,6 @@ modded class DigitalCodeLock
 
 	override void OnWasDetached(EntityAI parent, int slot_id)
 	{
-		// Clients hid the tent inventory too, so they release it as well.
 		DreamReleaseInventory();
 		if (GetGame().IsServer() && !DigitalCodeLock_Bunker.Cast(this))
 		{
@@ -195,7 +189,6 @@ modded class DigitalCodeLock
 	override void OnWasAttached(EntityAI parent, int slot_id)
 	{
 		super.OnWasAttached(parent, slot_id);
-		// Let the attach action finish first; an open menu would cut it off.
 		if (DreamCodeLockKeypad.TakeAttach(this))
 			GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(DreamOpenNewKeypad, 500);
 	}

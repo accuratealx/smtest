@@ -13,7 +13,6 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 	}
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		// Entrances may be open: setting the first code closes them.
 		return DigitalCodeLock.Cast(item) && !DigitalCodeLock_Bunker.Cast(item) && DreamCodeLockRules.CanAttach(DreamCodeLockRules.TargetHost(target));
 	}
 	override void OnExecuteClient(ActionData action_data)
@@ -28,7 +27,6 @@ class DreamCodeLockAttachAction : ActionSingleUseBase
 
 	override void OnExecuteServer(ActionData action_data)
 	{
-		// The client predicts the move, just like DayZ's construction attachment action.
 		if (GetGame().IsMultiplayer())
 		{
 			ClearActionJuncture(action_data);

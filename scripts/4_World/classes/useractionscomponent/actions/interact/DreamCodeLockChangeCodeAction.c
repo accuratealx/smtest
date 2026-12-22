@@ -1,4 +1,3 @@
-//! Owner only: the next code entered on the keypad replaces the old one and forgets all members.
 class DreamCodeLockChangeCodeAction : DreamCodeLockActionBase
 {
 	void DreamCodeLockChangeCodeAction()

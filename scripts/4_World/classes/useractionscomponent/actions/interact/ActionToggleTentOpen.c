@@ -11,7 +11,6 @@ modded class ActionToggleTentOpen
 			super.OnExecuteServer(action_data);
 	}
 
-	// With a code lock on the tent, its Open and Close actions handle the entrances.
 	protected bool DreamBlocked(ActionTarget target)
 	{
 		TentBase tent = TentBase.Cast(target.GetParent());

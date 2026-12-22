@@ -1,4 +1,3 @@
-//! Owner only (or anyone while no code is set): drops the lock on the ground.
 class DreamCodeLockRemoveAction : DreamCodeLockActionBase
 {
 	void DreamCodeLockRemoveAction()

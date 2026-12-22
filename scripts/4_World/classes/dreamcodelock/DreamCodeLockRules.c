@@ -1,20 +1,16 @@
 class DreamCodeLockRules
 {
-	// Vanilla gate slot; config.cpp adds it to the tents that take a code lock.
 	static const string SLOT = "Att_CodeLock";
-	// Server tells a client to open the keypad.
 	static const int RPC_OPEN_KEYPAD = 30350;
 	static const string ROOT_DIRECTORY = "$profile:Dream";
 	static const string DIRECTORY = "$profile:Dream/DigitalCodeLock";
 	static const string LOCKS_DIRECTORY = "$profile:Dream/DigitalCodeLock/Locks";
 	protected static bool s_DirectoriesReady;
 
-	//! Creates the profile folders for lock data on the server.
 	static bool CreateDirectories()
 	{
 		if (s_DirectoriesReady || !GetGame().IsServer())
 			return s_DirectoriesReady;
-		// MakeDirectory creates one level at a time.
 		array<string> directories = {ROOT_DIRECTORY, DIRECTORY, LOCKS_DIRECTORY};
 		foreach (string directory : directories)
 		{
@@ -25,7 +21,6 @@ class DreamCodeLockRules
 		return s_DirectoriesReady;
 	}
 
-	//! True for a tent that config.cpp gave the code lock slot.
 	static bool IsLockableTent(EntityAI host)
 	{
 		return TentBase.Cast(host) && host.GetInventory().HasAttachmentSlot(InventorySlots.GetSlotIdFromString(SLOT));
@@ -96,7 +91,6 @@ class DreamCodeLockRules
 		return true;
 	}
 
-	//! The player who sent an RPC; same lookup as vanilla CodeLockComponent.
 	static PlayerBase Player(PlayerIdentity identity)
 	{
 		if (!identity)
